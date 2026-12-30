@@ -26,6 +26,31 @@ flowchart LR
 4. **Storage & Media:** Production media and deployment tarballs are stored in **Amazon S3 (`magnevents-media-in-051383283274`)**.
 5. **Data Layer:** Schema, migrations, and database utilities live in `database/`, with static/SEO configuration datasets in `data/`.
 
+## Applications
+
+### 1. Customer Booking Platform (`booking-platform-aws/`)
+- **Purpose:** Public-facing live artist booking website ([magnevents.in](https://www.magnevents.in/)).
+- **Tech Stack:** Next.js 14 (App Router, SSR/SSG), React, CSS Modules / custom design tokens, `next/image` (WebP/AVIF).
+- **Key Features:**
+  - Homepage with optimized WebP hero/spotlight carousel and lazy-loaded video modals (`HeroSection.jsx`, `VideoModal.jsx`).
+  - AI-powered artist search (`/ai-search`).
+  - Dynamic city & category SEO landing pages (`/city/[city_slug]`, `/artists/[slug]/[city]`, `/services`, `/weddings`).
+  - Artist profile pages, booking inquiry forms, and WhatsApp/call coordinator CTAs.
+  - Automated SEO registry & sitemap generation (`lib/seo/seoCategoriesRegistry.js`, `lib/seo/sitemapBuilder.js`) and home cache management (`app/utils/homeCacheManager.js`).
+
+### 2. Admin Portal (`admin-portal-aws/`)
+- **Purpose:** Internal operations dashboard for managing artists, bookings, requests, forms, pricing, and SEO content.
+- **Tech Stack:** Next.js (App Router, TypeScript), Tailwind CSS, shadcn/ui, DynamoDB `/api/db` client (`database/connection/db-client.ts`).
+- **Key Features:**
+  - Artist management & verification (`CreateArtistModal.tsx`, `PortalArtistVerificationView.tsx`).
+  - Booking & team/artist request workflows, manual bookings, and custom email logs.
+  - Dynamic form builder, pricing tiers, categories, sliders, and Diwali/campaign offers.
+  - SEO blog generator, CloudWatch/health monitoring, and analytics dashboards.
+
+### 3. Artist Portal (`artist-portal-aws/`)
+- **Purpose:** Self-serve onboarding and profile management portal for artists.
+- **Key Features:** Artist registration, portfolio/media uploads, and profile updates.
+
 ## Repository Structure
 
 | Directory | Description |
@@ -33,7 +58,7 @@ flowchart LR
 | `booking-platform-aws/` | Customer-facing **Next.js 14** web app (SSR, SEO city/category pages, booking flows) |
 | `artist-portal-aws/` | Artist onboarding and profile management portal |
 | `admin-portal-aws/` | Internal admin dashboard for artists, bookings, and email logs |
-| `database/` | Database schema, migrations, and helpers |
+| `database/` | Database schema, migrations, and DynamoDB `/api/db` client (`database/connection/db-client.ts`) |
 | `data/` | Static data and SEO configuration assets |
 | `scripts/` | Utility, maintenance, and monitoring scripts |
 | `.github/` | CI/CD workflows (GitHub Actions) |
@@ -50,17 +75,30 @@ All tracking tags are loaded with `strategy="lazyOnload"` in `booking-platform-a
 
 ## Local Development
 
+### 1. Customer Booking Platform (`booking-platform-aws`)
 ```bash
-# Customer-facing booking platform
 cd booking-platform-aws
 npm install
 npm run dev
 ```
 
-To build and run in production mode locally:
+### 2. Admin Portal (`admin-portal-aws`)
+```bash
+cd admin-portal-aws
+npm install
+npm run dev
+```
+
+### 3. Artist Portal (`artist-portal-aws`)
+```bash
+cd artist-portal-aws
+npm install
+npm run dev
+```
+
+To build and run any app in production mode locally:
 
 ```bash
-cd booking-platform-aws
 npm run build
 npm run start
 ```
