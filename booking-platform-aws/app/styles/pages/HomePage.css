@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800;900&family=Outfit:wght@700;800;900&display=swap');
 @import '../components/SectionDivider.css';
 @import '../components/SeoKeywordFooter.css';
 
@@ -395,7 +394,6 @@
 .hp-btn-sm { font-size: 0.875rem; padding: 8px 16px; border-radius: var(--radius-sm); }
 .hp-btn-lg { font-size: 1.125rem; padding: 16px 32px; border-radius: var(--radius-lg); }
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&display=swap');
 
 .hp-stats {
   margin-top: 20px; /* Reduced empty space */

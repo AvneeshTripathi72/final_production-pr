@@ -11,12 +11,27 @@ const VideoCard = memo(function VideoCard({ video, index, onVideoClick }) {
   const videoRef = useRef(null);
 
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.defaultMuted = true;
-      videoRef.current.muted = true;
-      // Force play on mount just in case autoPlay attribute misses
-      videoRef.current.play().catch(e => console.log('Autoplay blocked:', e));
-    }
+    const el = videoRef.current;
+    if (!el) return;
+    el.defaultMuted = true;
+    el.muted = true;
+
+    if (typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setIsVisible(true);
+            el.play().catch(() => {});
+          } else {
+            el.pause();
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   const togglePlayPause = (e) => {
@@ -79,7 +94,6 @@ const VideoCard = memo(function VideoCard({ video, index, onVideoClick }) {
           src={video.url || video.video_url}
           poster={video.thumbnail_url || video.poster}
           className="hero-video-preview"
-          autoPlay
           loop
           muted={isMuted}
           playsInline

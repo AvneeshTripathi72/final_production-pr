@@ -179,8 +179,6 @@ export default function RootLayout({ children }) {
             <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_R2_PUBLIC_URL} />
           </>
         )}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -361,7 +359,7 @@ export default function RootLayout({ children }) {
         </noscript>
         <Providers>
           <AppShellWrapper>
-            {children}
+            <main>{children}</main>
           </AppShellWrapper>
           <ContactModal />
           <RegisterModal />

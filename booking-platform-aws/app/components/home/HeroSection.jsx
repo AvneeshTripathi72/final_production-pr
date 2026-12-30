@@ -59,6 +59,12 @@ export default function HeroSection() {
   const dragStartX = useRef(0)
   const dragScrollLeft = useRef(0)
   const hasMovedDrag = useRef(false)
+  const [showHeroVideo, setShowHeroVideo] = useState(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShowHeroVideo(true), 2500)
+    return () => clearTimeout(timer)
+  }, [])
 
   const handleMobileScroll = () => {
     if (isScrollingProgrammatically.current || !mobileCarouselRef.current) return
@@ -507,7 +513,7 @@ export default function HeroSection() {
                               className="hp-poster-img-container hp-poster-media-container"
                               style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
                             >
-                              {isActive && posterItem.videoUrl ? (
+                              {showHeroVideo && isActive && posterItem.videoUrl ? (
                                 <video
                                   ref={activeVideoRef}
                                   key={posterItem.videoUrl + posterItem.id}
