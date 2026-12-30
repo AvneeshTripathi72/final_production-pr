@@ -26,17 +26,31 @@ export default function HeroSection() {
   const isScrollingProgrammatically = useRef(false)
   const scrollRafRef = useRef(null)
 
+  const [showHeroVideo, setShowHeroVideo] = useState(false)
+
   const toggleMute = (e) => {
     e?.stopPropagation()
     const next = !isVideoMuted
     setIsVideoMuted(next)
+    if (!next && !showHeroVideo) {
+      setShowHeroVideo(true)
+      setIsVideoPlaying(true)
+    }
     if (activeVideoRef.current) {
       activeVideoRef.current.muted = next
+      if (!next) {
+        activeVideoRef.current.play().catch(() => {})
+      }
     }
   }
 
   const togglePlayPause = (e) => {
     e?.stopPropagation()
+    if (!showHeroVideo) {
+      setShowHeroVideo(true)
+      setIsVideoPlaying(true)
+      return
+    }
     const nextPlaying = !isVideoPlaying
     setIsVideoPlaying(nextPlaying)
     if (activeVideoRef.current) {
@@ -59,12 +73,6 @@ export default function HeroSection() {
   const dragStartX = useRef(0)
   const dragScrollLeft = useRef(0)
   const hasMovedDrag = useRef(false)
-  const [showHeroVideo, setShowHeroVideo] = useState(false)
-
-  useEffect(() => {
-    const timer = setTimeout(() => setShowHeroVideo(true), 2500)
-    return () => clearTimeout(timer)
-  }, [])
 
   const handleMobileScroll = () => {
     if (isScrollingProgrammatically.current || !mobileCarouselRef.current) return
