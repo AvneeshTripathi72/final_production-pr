@@ -34,7 +34,7 @@ const MODAL_EVENT_TYPES = [
   'Anniversary Celebration',
 ];
 
-const DEFAULT_FALLBACK_IMAGE = "/assets/home/profile/featured-vipul-4gra.jpeg";
+const DEFAULT_FALLBACK_IMAGE = "/assets/home/profile/featured-vipul-4gra.webp";
 
 // Helper to format default date to next week
 const getNextWeekDate = () => {

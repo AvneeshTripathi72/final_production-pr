@@ -29,7 +29,7 @@ export const VERIFIED_FALLBACK_ARTISTS = [
     price_min: 15000,
     price_max: 50000,
     bio: 'Renowned Bollywood playback and live performer delivering high-energy wedding and private event concerts across India.',
-    img: '/assets/home/profile/featured-vipul-4gra.jpeg',
+    img: '/assets/home/profile/featured-vipul-4gra.webp',
     galleryImages: [],
     isFromCity: false,
     slug: 'roh-live'
@@ -67,7 +67,7 @@ export const VERIFIED_FALLBACK_ARTISTS = [
     price_min: 15000,
     price_max: 55000,
     bio: 'Versatile vocalist with electrifying stage presence for grand wedding sangeets, corporate galas, and concert nights.',
-    img: '/assets/home/profile/featured-ridam-mj6p.JPG',
+    img: '/assets/home/profile/featured-ridam-mj6p.webp',
     galleryImages: [],
     isFromCity: false,
     slug: 'nil-live'
@@ -86,7 +86,7 @@ export const VERIFIED_FALLBACK_ARTISTS = [
     price_min: 10000,
     price_max: 35000,
     bio: 'Dynamic acoustic guitarist and live singer performing unforgettable singalongs and Bollywood unplugged sets.',
-    img: '/assets/home/profile/featured-aatir-ws6f.jpg',
+    img: '/assets/home/profile/featured-aatir-ws6f.webp',
     galleryImages: [],
     isFromCity: false,
     slug: 'aaa-live'
@@ -105,7 +105,7 @@ export const VERIFIED_FALLBACK_ARTISTS = [
     price_min: 15000,
     price_max: 60000,
     bio: 'High-energy live performer blending Bollywood chartbusters with high-octane Punjabi beats and soulful melodies.',
-    img: '/assets/home/profile/featured-harshit-jeqa.png',
+    img: '/assets/home/profile/featured-harshit-jeqa.webp',
     galleryImages: [],
     isFromCity: false,
     slug: 'vb-live'

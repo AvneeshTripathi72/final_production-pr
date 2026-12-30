@@ -4,7 +4,7 @@ export const defaultBlogs = [
     slug: 'booking-singers-house-parties',
     title: "Personal Concerts at Home: The Rising Trend of Booking Singers for House Parties",
     subtitle: "Book a Singer for House Party",
-    img: "/assets/home/profile/featured-vipul-4gra.jpeg",
+    img: "/assets/home/profile/featured-vipul-4gra.webp",
     content: `House parties are getting a major upgrade. Instead of relying on generic background playlists, more people are choosing to book a live singer for their parties. It's like bringing a private concert right into your living room!
 
 At Magnevents, we specialize in curating these intimate musical experiences. Whether it's an acoustic singer for a birthday dinner or a high-energy performer for a terrace party, the impact of live music is unmatched.
@@ -39,7 +39,7 @@ Our mission is to provide the best talent in India with zero hassle for the host
     slug: 'booking-singers-delhi',
     title: "Singers in Delhi: How to Book Through Magnevents",
     subtitle: "Navigating the Delhi Music Scene",
-    img: "/assets/home/profile/featured-ridam-mj6p.JPG",
+    img: "/assets/home/profile/featured-ridam-mj6p.webp",
     content: `Delhi, the vibrant heart of India, is known not just for its rich culture and history, but also for its thriving music scene. Whether it's an intimate house party, a big fat Indian wedding, a high-energy concert, or a soulful private concert, the capital is home to some of the finest live singers and musicians ready to light up your events.
 
 Booking through Magnevents is the most reliable way to secure top-tier talent in Delhi-NCR. We handle everything from artist coordination to on-site technical support.
@@ -56,7 +56,7 @@ Stop searching and start booking with Delhi's most trusted artist partner.`
     slug: 'guide-booking-singer-delhi',
     title: "How to Book a Singer in Delhi for Your Next Event",
     subtitle: "A Step-by-Step Guide",
-    img: "/assets/home/profile/featured-aatir-ws6f.jpg",
+    img: "/assets/home/profile/featured-aatir-ws6f.webp",
     content: `Are you planning a wedding, corporate gathering, or private celebration? One of the best ways to elevate the atmosphere is through live music. If you're wondering how to book a singer in Delhi, this guide will walk you through the process smoothly.
 
 ### Step 1: Define Your Event Vibe
@@ -76,7 +76,7 @@ Once you pick your artist, we handle the contracts and technical riders, ensurin
     slug: 'best-live-singers-in-delhi-for-weddings-2026',
     title: "Best Live Singers in Delhi for Weddings (2026 Guide)",
     subtitle: "The Ultimate Guide to Wedding Entertainment in Delhi NCR",
-    img: "/assets/home/profile/featured-harshit-jeqa.png",
+    img: "/assets/home/profile/featured-harshit-jeqa.webp",
     content: `Delhi weddings are known for their grandeur, and no grand Indian wedding is complete without spectacular entertainment. In 2026, the trend has heavily shifted from standard DJs to booking the **Best Live Singers in Delhi for weddings**. 
 
 Whether it's a soulful Sufi night for your Haldi or a high-energy Bollywood performer for your Sangeet, live music creates memories that last a lifetime. 
@@ -120,7 +120,7 @@ Ready to make your house party legendary? [Explore artists for house parties](/a
     slug: 'live-band-vs-dj-wedding-sangeet',
     title: "Live Band vs DJ: What to Choose for Your Sangeet?",
     subtitle: "Making the Right Choice for Your Wedding",
-    img: "/assets/home/profile/featured-vipul-4gra.jpeg",
+    img: "/assets/home/profile/featured-vipul-4gra.webp",
     content: `The Sangeet is arguably the most highly anticipated night of any Indian wedding. It's a night of dancing, celebration, and high energy. But when it comes to entertainment, couples often face a dilemma: **Should we book a Live Band or a DJ?**
 
 ### The Case for a Live Band
@@ -161,7 +161,7 @@ Looking to host a mesmerizing evening? We have curated the finest Sufi artists i
     slug: 'ultimate-wedding-entertainment-checklist',
     title: "The Ultimate Wedding Entertainment Checklist",
     subtitle: "Don't Miss a Beat on Your Big Day",
-    img: "/assets/home/profile/featured-ridam-mj6p.JPG",
+    img: "/assets/home/profile/featured-ridam-mj6p.webp",
     content: `Planning a wedding is stressful, and managing the entertainment is often the trickiest part. To ensure your guests have the time of their lives, you need to match the right artist with the right event. Here is your ultimate Magnevents Wedding Entertainment Checklist.
 
 ### 1. The Engagement / Roka

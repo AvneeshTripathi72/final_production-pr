@@ -38,7 +38,7 @@ export const metadata = {
     siteName: "Magnevents",
     images: [
       {
-        url: "/assets/home/profile/featured-vipul-4gra.jpeg",
+        url: "/assets/home/profile/featured-vipul-4gra.webp",
         width: 1200,
         height: 630,
         alt: "Magnevents AI Event & Musician Search"

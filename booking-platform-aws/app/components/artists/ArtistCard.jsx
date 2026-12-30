@@ -54,7 +54,7 @@ const ArtistCard = forwardRef(({ artist, cityName = 'All Cities', onBook }, ref)
   const displayName = formatArtistDisplayName(artist)
   
   const imgSrc = (!artist.img || imageError) 
-    ? '/assets/home/profile/featured-vipul-4gra.jpeg'
+    ? '/assets/home/profile/featured-vipul-4gra.webp'
     : artist.img
 
   const artistSlug = getCanonicalArtistSlug(artist);

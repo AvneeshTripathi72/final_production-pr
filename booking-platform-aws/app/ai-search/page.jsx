@@ -19,7 +19,7 @@ const FEATURED_SLIDER_ARTISTS = [
     successful_bookings: 85,
     price_min: 10000,
     price_max: 35000,
-    img: "/assets/home/profile/featured-vipul-4gra.jpeg",
+    img: "/assets/home/profile/featured-vipul-4gra.webp",
     slug: "madhur"
   },
   {
@@ -45,7 +45,7 @@ const FEATURED_SLIDER_ARTISTS = [
     successful_bookings: 77,
     price_min: 16000,
     price_max: 45000,
-    img: "/assets/home/profile/featured-ridam-mj6p.JPG",
+    img: "/assets/home/profile/featured-ridam-mj6p.webp",
     slug: "ridam"
   },
   {
@@ -58,7 +58,7 @@ const FEATURED_SLIDER_ARTISTS = [
     successful_bookings: 65,
     price_min: 15000,
     price_max: 40000,
-    img: "/assets/home/profile/featured-aatir-ws6f.jpg",
+    img: "/assets/home/profile/featured-aatir-ws6f.webp",
     slug: "aatir"
   },
   {
@@ -71,7 +71,7 @@ const FEATURED_SLIDER_ARTISTS = [
     successful_bookings: 42,
     price_min: 8000,
     price_max: 20000,
-    img: "/assets/home/profile/featured-harshit-jeqa.png",
+    img: "/assets/home/profile/featured-harshit-jeqa.webp",
     slug: "gaurav"
   },
   {
@@ -97,7 +97,7 @@ const FEATURED_SLIDER_ARTISTS = [
     successful_bookings: 35,
     price_min: 6000,
     price_max: 18000,
-    img: "/assets/home/profile/featured-vipul-4gra.jpeg",
+    img: "/assets/home/profile/featured-vipul-4gra.webp",
     slug: "arman-azmi"
   },
   {
@@ -123,7 +123,7 @@ const FEATURED_SLIDER_ARTISTS = [
     successful_bookings: 44,
     price_min: 8000,
     price_max: 20000,
-    img: "/assets/home/profile/featured-ridam-mj6p.JPG",
+    img: "/assets/home/profile/featured-ridam-mj6p.webp",
     slug: "kavya-sharma"
   },
   {
@@ -136,7 +136,7 @@ const FEATURED_SLIDER_ARTISTS = [
     successful_bookings: 92,
     price_min: 22000,
     price_max: 60000,
-    img: "/assets/home/profile/featured-aatir-ws6f.jpg",
+    img: "/assets/home/profile/featured-aatir-ws6f.webp",
     slug: "the-delhi-sufi-rock-collective"
   }
 ];
@@ -203,7 +203,7 @@ const DEFAULT_TOP_ARTISTS = [
     rating: 4.9,
     successful_bookings: 85,
     bio: "Versatile Bollywood & Sufi vocalist performing soulful acoustics and upbeat party tracks.",
-    img: "/assets/home/profile/featured-harshit-jeqa.png",
+    img: "/assets/home/profile/featured-harshit-jeqa.webp",
     slug: "aar-live"
   },
   {
@@ -235,7 +235,7 @@ const DEFAULT_TOP_ARTISTS = [
     rating: 4.9,
     successful_bookings: 110,
     bio: "4-piece high energy live band with complete sound and instruments.",
-    img: "/assets/home/profile/featured-vipul-4gra.jpeg",
+    img: "/assets/home/profile/featured-vipul-4gra.webp",
     slug: "aco-live"
   },
   {
@@ -267,7 +267,7 @@ const DEFAULT_TOP_ARTISTS = [
     rating: 4.9,
     successful_bookings: 48,
     bio: "Intimate acoustic guitar and vocal duo for private parties and cafe gigs.",
-    img: "/assets/home/profile/featured-ridam-mj6p.JPG",
+    img: "/assets/home/profile/featured-ridam-mj6p.webp",
     slug: "kab-live"
   }
 ];
@@ -674,7 +674,7 @@ function AISearchContent() {
                   <div key={artist.id} className="lux-ai-artist-card">
                     <div className="lux-ai-artist-thumb-wrap">
                       <Image
-                        src={artist.img || "/assets/home/profile/featured-aatir-ws6f.jpg"}
+                        src={artist.img || "/assets/home/profile/featured-aatir-ws6f.webp"}
                         alt={artist.name}
                         width={400}
                         height={260}

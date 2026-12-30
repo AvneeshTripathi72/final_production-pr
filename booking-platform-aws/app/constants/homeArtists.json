@@ -13,10 +13,10 @@
       "successful_bookings": 15,
       "rating": 4,
       "bio": "A talented musician celebrated for heartfelt performances, seamless audience connection, and an unforgettable live sound.",
-      "cover_image_url": "/assets/home/profile/featured-vipul-4gra.jpeg",
+      "cover_image_url": "/assets/home/profile/featured-vipul-4gra.webp",
       "artist_images": [
         {
-          "image_url": "/assets/home/profile/featured-vipul-4gra.jpeg"
+          "image_url": "/assets/home/profile/featured-vipul-4gra.webp"
         }
       ]
     },
@@ -33,10 +33,10 @@
       "successful_bookings": 37,
       "rating": 5,
       "bio": "AAA live is one of the most entertaining artist in Delhi, Famous for his powerpacked shows.",
-      "cover_image_url": "/assets/home/profile/featured-aatir-ws6f.jpg",
+      "cover_image_url": "/assets/home/profile/featured-aatir-ws6f.webp",
       "artist_images": [
         {
-          "image_url": "/assets/home/profile/featured-aatir-ws6f.jpg"
+          "image_url": "/assets/home/profile/featured-aatir-ws6f.webp"
         },
         {
           "image_url": "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/5f6645fb-6e20-43dd-97ba-bf0a844a6e44.jpg"
@@ -120,10 +120,10 @@
       "successful_bookings": 77,
       "rating": 4.7,
       "bio": "RDM is highly driven and passionate acoustic vocalist and dynamic\nmusical band, delivering soul-stirring performances that blend raw\nemotion with refined artistry. Known for her magnetic stage presence and\nheartfelt vocals, She transforms live shows into unforgettable\nexperiences that linger in the hearts of her audience.",
-      "cover_image_url": "/assets/home/profile/featured-ridam-mj6p.JPG",
+      "cover_image_url": "/assets/home/profile/featured-ridam-mj6p.webp",
       "artist_images": [
         {
-          "image_url": "/assets/home/profile/featured-ridam-mj6p.JPG"
+          "image_url": "/assets/home/profile/featured-ridam-mj6p.webp"
         },
         {
           "image_url": "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/202ff65a-27eb-4eb7-affe-fe60121195be.png"
@@ -146,10 +146,10 @@
       "successful_bookings": 75,
       "rating": 5,
       "bio": "Combining powerful vocals with dynamic stagecraft, this artist creates an immersive atmosphere that keeps audiences engaged from start to finish.",
-      "cover_image_url": "/assets/home/profile/featured-harshit-jeqa.png",
+      "cover_image_url": "/assets/home/profile/featured-harshit-jeqa.webp",
       "artist_images": [
         {
-          "image_url": "/assets/home/profile/featured-harshit-jeqa.png"
+          "image_url": "/assets/home/profile/featured-harshit-jeqa.webp"
         },
         {
           "image_url": "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/304b876d-440a-42e8-b308-4347d9ec4bfd.jpeg"
@@ -170,10 +170,10 @@
     "successful_bookings": 75,
     "rating": 5,
     "bio": "Combining powerful vocals with dynamic stagecraft, this artist creates an immersive atmosphere that keeps audiences engaged from start to finish.",
-    "cover_image_url": "/assets/home/profile/aom-harshit-jeqa.png",
+    "cover_image_url": "/assets/home/profile/aom-harshit-jeqa.webp",
     "artist_images": [
       {
-        "image_url": "/assets/home/profile/aom-harshit-jeqa.png"
+        "image_url": "/assets/home/profile/aom-harshit-jeqa.webp"
       },
       {
         "image_url": "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/304b876d-440a-42e8-b308-4347d9ec4bfd.jpeg"

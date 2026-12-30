@@ -6,20 +6,20 @@ export const HERO_STATS = [
 
 export const HERO_SPOTLIGHT_SLIDES = [
   "/heroSec_3.webp",
-  "/assets/home/profile/featured-vipul-4gra.jpeg",
+  "/assets/home/profile/featured-vipul-4gra.webp",
   "/assets/home/profile/featured-nilesh-d7c2.jpg",
-  "/assets/home/profile/featured-ridam-mj6p.JPG",
-  "/assets/home/profile/featured-aatir-ws6f.jpg",
-  "/assets/home/profile/featured-harshit-jeqa.png",
+  "/assets/home/profile/featured-ridam-mj6p.webp",
+  "/assets/home/profile/featured-aatir-ws6f.webp",
+  "/assets/home/profile/featured-harshit-jeqa.webp",
 ];
 
 export const ARTIST_CATEGORIES = [
   { label: 'Singers',      image: '/assets/home/profile/featured-ive.jpeg', query: 'Singer', startingPrice: 'Starting 3999/-' },
-  { label: 'Live Bands',   image: '/assets/home/profile/featured-vipul-4gra.jpeg', query: 'Band', startingPrice: 'Starting 14999/-' },
+  { label: 'Live Bands',   image: '/assets/home/profile/featured-vipul-4gra.webp', query: 'Band', startingPrice: 'Starting 14999/-' },
   { label: 'DJs',          image: '/assets/home/profile/featured-nilesh-d7c2.jpg', query: 'Dj', startingPrice: 'Starting 9999/-' },
-  { label: 'Comedians',    image: '/assets/home/profile/featured-ridam-mj6p.JPG', query: 'Comedian', startingPrice: 'Top Talent' },
-  { label: 'Anchors',      image: '/assets/home/profile/featured-aatir-ws6f.jpg', query: 'Emcee', startingPrice: 'Top Talent' },
-  { label: 'Dancers',      image: '/assets/home/profile/featured-harshit-jeqa.png', query: 'Dancer', startingPrice: 'Top Talent' },
+  { label: 'Comedians',    image: '/assets/home/profile/featured-ridam-mj6p.webp', query: 'Comedian', startingPrice: 'Top Talent' },
+  { label: 'Anchors',      image: '/assets/home/profile/featured-aatir-ws6f.webp', query: 'Emcee', startingPrice: 'Top Talent' },
+  { label: 'Dancers',      image: '/assets/home/profile/featured-harshit-jeqa.webp', query: 'Dancer', startingPrice: 'Top Talent' },
   { label: 'Magicians',    image: '/assets/home/profile/featured-ive.jpeg', query: 'Magician', startingPrice: 'Top Talent' },
 ]
 
@@ -216,11 +216,11 @@ export const ALL_ARTISTS = [
 ]
 
 export const GALLERY_ITEMS = [
-  { id: 1, img: '/assets/home/profile/featured-vipul-4gra.jpeg', title: 'Grand Finale Gurgaon', size: 'large' },
+  { id: 1, img: '/assets/home/profile/featured-vipul-4gra.webp', title: 'Grand Finale Gurgaon', size: 'large' },
   { id: 2, img: '/assets/home/profile/featured-nilesh-d7c2.jpg', title: 'Palace Wedding Jaipur', size: 'small' },
-  { id: 3, img: '/assets/home/profile/featured-ridam-mj6p.JPG', title: 'Corporate Gala Delhi', size: 'small' },
-  { id: 4, img: '/assets/home/profile/featured-aatir-ws6f.jpg', title: 'Intimate Soiree Noida', size: 'medium' },
-  { id: 5, img: '/assets/home/profile/featured-harshit-jeqa.png', title: 'Acoustic Night', size: 'medium' },
+  { id: 3, img: '/assets/home/profile/featured-ridam-mj6p.webp', title: 'Corporate Gala Delhi', size: 'small' },
+  { id: 4, img: '/assets/home/profile/featured-aatir-ws6f.webp', title: 'Intimate Soiree Noida', size: 'medium' },
+  { id: 5, img: '/assets/home/profile/featured-harshit-jeqa.webp', title: 'Acoustic Night', size: 'medium' },
   { id: 6, img: '/assets/home/profile/featured-ive.jpeg', title: 'Star Anchor Session', size: 'large' }
 ]
 
@@ -398,7 +398,7 @@ export const SERVICES = [
   {
     title: 'Book a Singer for House Parties',
     desc: 'Solo vocals, intimate setups, quick confirmation.',
-    image: '/assets/home/profile/featured-vipul-4gra.jpeg',
+    image: '/assets/home/profile/featured-vipul-4gra.webp',
   },
   {
     title: 'Book a Live Band for Weddings',
@@ -408,11 +408,11 @@ export const SERVICES = [
   {
     title: 'Hire a Live Band for Corporate Event',
     desc: 'Professional sets for launches, dinners, and galas.',
-    image: '/assets/home/profile/featured-ridam-mj6p.JPG',
+    image: '/assets/home/profile/featured-ridam-mj6p.webp',
   },
   {
     title: 'Book Your Event',
     desc: 'Contact us for solo singers, bands, and Sufi performances.',
-    image: '/assets/home/profile/featured-aatir-ws6f.jpg',
+    image: '/assets/home/profile/featured-aatir-ws6f.webp',
   },
 ]

@@ -155,7 +155,7 @@ function WhyChooseSection() {
               style={{
                 width: '24px',
                 height: '24px',
-                margin: '-9px -4px',
+                margin: 0,
                 padding: 0,
                 border: 'none',
                 background: 'transparent',

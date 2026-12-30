@@ -22,7 +22,7 @@ const DEFAULT_TOP_ARTISTS = [
     rating: 4.9,
     successful_bookings: 85,
     bio: "Versatile Bollywood & Sufi vocalist performing soulful acoustics and upbeat party tracks.",
-    img: "/assets/home/profile/featured-vipul-4gra.jpeg",
+    img: "/assets/home/profile/featured-vipul-4gra.webp",
     slug: "aar-live"
   },
   {
@@ -56,7 +56,7 @@ const DEFAULT_TOP_ARTISTS = [
     rating: 4.9,
     successful_bookings: 110,
     bio: "4-piece high energy live band with complete sound and instruments.",
-    img: "/assets/home/profile/featured-ridam-mj6p.JPG",
+    img: "/assets/home/profile/featured-ridam-mj6p.webp",
     slug: "aco-live"
   },
   {
@@ -73,7 +73,7 @@ const DEFAULT_TOP_ARTISTS = [
     rating: 4.8,
     successful_bookings: 95,
     bio: "Dynamic DJ with live percussionist for corporate galas and wedding sangeet.",
-    img: "/assets/home/profile/featured-aatir-ws6f.jpg",
+    img: "/assets/home/profile/featured-aatir-ws6f.webp",
     slug: "kar-live"
   },
   {
@@ -90,7 +90,7 @@ const DEFAULT_TOP_ARTISTS = [
     rating: 4.9,
     successful_bookings: 48,
     bio: "Intimate acoustic guitar and vocal duo for private parties and cafe gigs.",
-    img: "/assets/home/profile/featured-harshit-jeqa.png",
+    img: "/assets/home/profile/featured-harshit-jeqa.webp",
     slug: "kab-live"
   }
 ];

@@ -644,8 +644,8 @@ export default function HeroSection() {
                           }}
                           aria-label="Previous video"
                           style={{
-                            width: '22px',
-                            height: '22px',
+                            width: '24px',
+                            height: '24px',
                             borderRadius: '50%',
                             background: 'rgba(255, 255, 255, 0.08)',
                             border: '1px solid rgba(232, 185, 67, 0.4)',
@@ -671,14 +671,14 @@ export default function HeroSection() {
                           <div
                             style={{
                               position: 'absolute',
-                              top: '0px',
-                              left: '0px',
+                              top: '9px',
+                              left: '3px',
                               width: '18px',
                               height: '6px',
                               borderRadius: '100px',
                               background: 'linear-gradient(90deg, #E8B943 0%, #E45F60 100%)',
                               boxShadow: '0 0 10px rgba(232, 185, 67, 0.7)',
-                              transform: `translateX(${safeIndex * 14}px)`,
+                              transform: `translateX(${safeIndex * 24}px)`,
                               transition: 'transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.15)',
                               pointerEvents: 'none',
                               zIndex: 2
@@ -695,7 +695,7 @@ export default function HeroSection() {
                               style={{
                                 width: '24px',
                                 height: '24px',
-                                margin: '-9px -5px',
+                                margin: 0,
                                 padding: 0,
                                 border: 'none',
                                 background: 'transparent',
@@ -730,8 +730,8 @@ export default function HeroSection() {
                           }}
                           aria-label="Next video"
                           style={{
-                            width: '22px',
-                            height: '22px',
+                            width: '24px',
+                            height: '24px',
                             borderRadius: '50%',
                             background: 'rgba(255, 255, 255, 0.08)',
                             border: '1px solid rgba(232, 185, 67, 0.4)',
