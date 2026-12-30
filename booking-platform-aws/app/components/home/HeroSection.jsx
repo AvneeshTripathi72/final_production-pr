@@ -528,7 +528,9 @@ export default function HeroSection() {
                                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                   onPlay={() => setIsVideoPlaying(true)}
                                   onPause={() => setIsVideoPlaying(false)}
-                                />
+                                >
+                                  <track kind="captions" srcLang="en" label="English captions" />
+                                </video>
                               ) : (
                                 <Image
                                   src={posterItem.poster}
