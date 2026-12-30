@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { S3Client, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import os from 'os';
 
@@ -63,21 +63,21 @@ export async function GET() {
 
   try {
     const dbStart = performance.now();
-    const { error } = await supabase.from('profiles').select('id').limit(1);
+    const { error } = await db.from('profiles').select('id').limit(1);
     const [
       { count: usersCount },
       { count: artistsCount },
       { count: bookingsCount },
       { count: pageViewsCount }
     ] = await Promise.all([
-      supabase.from('profiles').select('*', { count: 'exact', head: true }),
-      supabase.from('artists').select('*', { count: 'exact', head: true }),
-      supabase.from('bookings').select('*', { count: 'exact', head: true }),
-      supabase.from('analytics').select('*', { count: 'exact', head: true }).eq('type', 'page_view')
+      db.from('profiles').select('*', { count: 'exact', head: true }),
+      db.from('artists').select('*', { count: 'exact', head: true }),
+      db.from('bookings').select('*', { count: 'exact', head: true }),
+      db.from('analytics').select('*', { count: 'exact', head: true }).eq('type', 'page_view')
     ]);
 
     const thirtyDaysAgoIso = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-    const { data: analyticsData } = await supabase
+    const { data: analyticsData } = await db
       .from('analytics')
       .select('session_id')
       .gte('created_at', thirtyDaysAgoIso)

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ScanCommand } from '@aws-sdk/lib-dynamodb';
 import { dynamoDocClient, DYNAMODB_TABLES } from '../../../../lib/db/dynamoClient.js';
-import { supabasePublic } from '../../../utils/supabasePublic.js';
+import { dbPublic } from '../../../utils/dbPublic.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,13 +32,13 @@ export async function GET() {
 
   // Test Supabase independently
   try {
-    if (!supabasePublic) {
+    if (!dbPublic) {
       report.supabase = {
         ok: false,
         error: 'Supabase client not configured (missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY)',
       };
     } else {
-      const { count, error } = await supabasePublic
+      const { count, error } = await dbPublic
         .from('artists')
         .select('id', { count: 'exact', head: true })
         .eq('is_live', true);

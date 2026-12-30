@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 
 import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Plus, Loader2, Sliders, Pencil, Trash2, Image as ImageIcon, CheckCircle2, XCircle } from 'lucide-react';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import { BlogEditorModal } from '@/components/blog/BlogEditorModal';
 
@@ -20,7 +20,7 @@ export default function BlogManagement() {
   const fetchSlides = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await (supabase.from('hero_slides') as any)
+      const { data, error } = await (db.from('hero_slides') as any)
         .select('*')
         .order('created_at', { ascending: false });
 
@@ -47,7 +47,7 @@ export default function BlogManagement() {
 
   const toggleStatus = async (id: string, current: boolean) => {
     try {
-      const { error } = await (supabase.from('hero_slides') as any).update({ is_active: !current }).eq('id', id);
+      const { error } = await (db.from('hero_slides') as any).update({ is_active: !current }).eq('id', id);
       if (error) throw error;
       fetchSlides();
     } catch (err) {
@@ -58,7 +58,7 @@ export default function BlogManagement() {
   const handleDelete = async (id: string) => {
     if (!await confirmAction('Admin Verification Required', 'Are you sure you want to delete this blog post?', 'danger')) return;
     try {
-      const { error } = await (supabase.from('hero_slides') as any).delete().eq('id', id);
+      const { error } = await (db.from('hero_slides') as any).delete().eq('id', id);
       if (error) throw error;
       toast({ title: 'Deleted', description: 'Blog post has been removed.' });
       fetchSlides();
@@ -70,7 +70,7 @@ export default function BlogManagement() {
   const handleSavePost = async (data: any) => {
     try {
       if (editingPost) {
-        const { error } = await (supabase.from('hero_slides') as any).update({
+        const { error } = await (db.from('hero_slides') as any).update({
           title: data.title,
           subtitle: data.subtitle,
           image_url: data.image_url,
@@ -80,7 +80,7 @@ export default function BlogManagement() {
         if (error) throw error;
         toast({ title: 'Updated', description: 'Blog post updated successfully.' });
       } else {
-        const { error } = await (supabase.from('hero_slides') as any).insert([{
+        const { error } = await (db.from('hero_slides') as any).insert([{
           title: data.title,
           subtitle: data.subtitle,
           image_url: data.image_url,

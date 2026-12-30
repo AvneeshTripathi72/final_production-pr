@@ -1,6 +1,6 @@
 import { cache } from 'react';
 import { redirect } from 'next/navigation';
-import { supabasePublic } from '@/app/utils/supabasePublic';
+import { dbPublic } from '@/app/utils/dbPublic';
 import Link from 'next/link';
 import SEOLandingHero from '@/app/components/common/SEOLandingHero';
 import SEOArtistsGrid from '@/app/components/common/SEOArtistsGrid';
@@ -19,7 +19,7 @@ export async function generateStaticParams() {
 
 const getCachedCityBlog = cache(async (decodedBlogSlug, normalizedBlogSlug) => {
   try {
-    const { data } = await supabasePublic
+    const { data } = await dbPublic
       .from('seo_blogs')
       .select('id, slug, title, seo_title, meta_description, featured_image_url, content, seo_cities(id, slug, name)')
       .or(`slug.eq."${decodedBlogSlug}",slug.eq."${normalizedBlogSlug}"`)
@@ -146,7 +146,7 @@ export default async function CityBlogPage({ params }) {
   let relatedBlogs = [];
   if (blog.city_id || blog.seo_cities?.id) {
     const cityId = blog.city_id || blog.seo_cities?.id;
-    const { data: relData } = await supabasePublic
+    const { data: relData } = await dbPublic
       .from('seo_blogs')
       .select('title, slug, featured_image_url, created_at')
       .eq('city_id', cityId)

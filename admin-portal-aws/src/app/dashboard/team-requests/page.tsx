@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useConfirm } from '@/components/ui/ConfirmProvider';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -14,7 +14,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 
-// We will fetch requests from Supabase now
+// We will fetch requests from db now
 
 export default function TeamRequestsPage() {
   const { confirmAction } = useConfirm();
@@ -55,12 +55,12 @@ export default function TeamRequestsPage() {
 
   const fetchRequests = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from('duplicate_approvals')
         .select('*')
         .order('created_at', { ascending: false });
 
-      const { data: pricingData, error: pricingError } = await supabase
+      const { data: pricingData, error: pricingError } = await db
         .from('pricing_plans')
         .select('*')
         .eq('pending_approval', true)
@@ -98,7 +98,7 @@ export default function TeamRequestsPage() {
           originalId: d.id,
           isPricingPlan: true,
           title: `Pricing Plan Approval: ${d.name}`,
-          description: `Requested to publish pricing plan: ${d.name} for ₹${d.price}.`,
+          description: `Requested to publish pricing plan: ${d.name} for â‚¹${d.price}.`,
           type: 'Content Update',
           priority: 'High',
           status: 'pending',
@@ -125,7 +125,7 @@ export default function TeamRequestsPage() {
   useEffect(() => {
     const fetchUserAndRequests = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
+        const { data: { session } } = await db.auth.getSession();
         const user = session?.user;
         if (user) {
           setCurrentUser(user);
@@ -133,7 +133,7 @@ export default function TeamRequestsPage() {
           if (user.email && superAdminEmail && user.email.toLowerCase() === superAdminEmail) {
             setUserRole('super_admin');
           } else {
-            const { data: profile } = await supabase
+            const { data: profile } = await db
               .from('profiles')
               .select('role, full_name')
               .eq('id', user.id)
@@ -248,7 +248,7 @@ export default function TeamRequestsPage() {
           video_url: values.video_urls?.filter(Boolean).join(', ') || null,
         };
 
-        const { data: artist, error: artistError } = await (supabase
+        const { data: artist, error: artistError } = await (db
           .from('artists') as any)
           .insert([artistData])
           .select()
@@ -270,13 +270,13 @@ export default function TeamRequestsPage() {
             artist_id: artist.id,
             image_url: url
           }));
-          const { error: imageError } = await (supabase.from('artist_images') as any).insert(imageEntries);
+          const { error: imageError } = await (db.from('artist_images') as any).insert(imageEntries);
           if (imageError) throw imageError;
         }
       }
 
       if (selectedRequest?.isPricingPlan) {
-        const { error } = await (supabase
+        const { error } = await (db
           .from('pricing_plans') as any)
           .update({
             is_live: newStatus === 'approved',
@@ -286,7 +286,7 @@ export default function TeamRequestsPage() {
 
         if (error) throw error;
       } else {
-        const { error } = await (supabase
+        const { error } = await (db
           .from('duplicate_approvals') as any)
           .update({
             status: newStatus,
@@ -337,7 +337,7 @@ export default function TeamRequestsPage() {
       const end = new Date(exportEndDate);
       end.setHours(23, 59, 59, 999);
       
-      let query = supabase.from('duplicate_approvals').select('*').gte('created_at', start.toISOString()).lte('created_at', end.toISOString());
+      let query = db.from('duplicate_approvals').select('*').gte('created_at', start.toISOString()).lte('created_at', end.toISOString());
       if (exportFilterType !== 'all') {
          query = query.eq('status', exportFilterType);
       }
@@ -374,7 +374,7 @@ export default function TeamRequestsPage() {
       const tomorrow = new Date(today);
       tomorrow.setDate(tomorrow.getDate() + 1);
       
-      let query = supabase.from('duplicate_approvals').select('*').gte('created_at', today.toISOString()).lt('created_at', tomorrow.toISOString());
+      let query = db.from('duplicate_approvals').select('*').gte('created_at', today.toISOString()).lt('created_at', tomorrow.toISOString());
       if (exportFilterType !== 'all') {
          query = query.eq('status', exportFilterType);
       }
@@ -407,7 +407,7 @@ export default function TeamRequestsPage() {
 
   const handleExportAllData = async () => {
     try {
-      let query = supabase.from('duplicate_approvals').select('*');
+      let query = db.from('duplicate_approvals').select('*');
       if (exportFilterType !== 'all') {
          query = query.eq('status', exportFilterType);
       }
@@ -444,7 +444,7 @@ export default function TeamRequestsPage() {
       const end = new Date(dateStr);
       end.setHours(23, 59, 59, 999);
       
-      let query = supabase.from('duplicate_approvals').select('*').gte('created_at', start.toISOString()).lte('created_at', end.toISOString());
+      let query = db.from('duplicate_approvals').select('*').gte('created_at', start.toISOString()).lte('created_at', end.toISOString());
       if (exportFilterType !== 'all') {
          query = query.eq('status', exportFilterType);
       }
@@ -477,7 +477,7 @@ export default function TeamRequestsPage() {
   const handleDeleteRequest = async (id: string) => {
     if (!await confirmAction('Admin Verification Required', 'Are you sure you want to permanently delete this request? This action cannot be undone.', 'danger')) return;
     try {
-      const { error } = await supabase
+      const { error } = await db
         .from('duplicate_approvals')
         .delete()
         .eq('id', id);
@@ -625,7 +625,7 @@ export default function TeamRequestsPage() {
                     setIsDetailOpen(true); 
                     setConflictingArtist(null);
                     if (req.field_name && req.field_value) {
-                      const { data } = await supabase.from('artists').select('id, name, alias').eq(req.field_name, req.field_value).single();
+                      const { data } = await db.from('artists').select('id, name, alias').eq(req.field_name, req.field_value).single();
                       if (data) setConflictingArtist(data);
                     }
                   }}
@@ -651,9 +651,9 @@ export default function TeamRequestsPage() {
                       <p className="text-sm font-medium text-slate-500 line-clamp-1">{req.description}</p>
                       <div className="flex items-center gap-4 mt-2 text-[11px] font-bold text-slate-400">
                         <span>By {req.submittedBy.name}</span>
-                        <span>•</span>
+                        <span>â€¢</span>
                         <span>{format(new Date(req.createdAt), 'MMM dd, yyyy HH:mm')}</span>
-                        <span>•</span>
+                        <span>â€¢</span>
                         <span>{req.type}</span>
                       </div>
                     </div>
@@ -901,7 +901,7 @@ export default function TeamRequestsPage() {
                 </div>
                 <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
                   <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Pricing</p>
-                  <p className="text-sm font-bold text-slate-900">₹{selectedRequest.draft_data.price_min} - ₹{selectedRequest.draft_data.price_max}</p>
+                  <p className="text-sm font-bold text-slate-900">â‚¹{selectedRequest.draft_data.price_min} - â‚¹{selectedRequest.draft_data.price_max}</p>
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

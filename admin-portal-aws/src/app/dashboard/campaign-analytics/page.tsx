@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import { Target, TrendingUp, Users, Eye, ClipboardCheck, CreditCard, CheckCircle2, MapPin, Download, RefreshCw, Search, Sparkles, Plus, Edit3, DollarSign, ChevronLeft, ChevronRight, Sliders, Phone } from 'lucide-react';
 import { format, subDays, startOfDay, endOfDay, isWithinInterval, parseISO } from 'date-fns';
@@ -92,30 +92,30 @@ export default function CampaignAnalyticsPage() {
         funnelEventsRes,
         campaignOffersRes
       ] = await Promise.all([
-        (supabase.from('analytics') as any)
+        (db.from('analytics') as any)
           .select('id, created_at, path, type, ip_address, ip_hash, session_id, city, region, referrer, details')
           .gte('created_at', ninetyDaysAgoIso)
           .order('created_at', { ascending: false })
           .limit(1000),
-        (supabase.from('bookings') as any)
+        (db.from('bookings') as any)
           .select('id, created_at, client_name, client_phone, client_email, event_type, event_date, venue, city, detected_location, notes, booking_source, source_form, reference_code, utm_source, utm_campaign, campaign_id, campaign_name, gclid, gbraid, wbraid, status, payment_status, advance_amount, budget')
           .gte('created_at', ninetyDaysAgoIso)
           .order('created_at', { ascending: false })
           .limit(500),
-        (supabase.from('payments') as any)
+        (db.from('payments') as any)
           .select('id, created_at, reference_code, customer_phone, amount, status, notes')
           .gte('created_at', ninetyDaysAgoIso)
           .order('created_at', { ascending: false })
           .limit(500),
         Promise.resolve(
-          (supabase.from('campaign_funnel_events') as any)
+          (db.from('campaign_funnel_events') as any)
             .select('id, created_at, event_name, campaign_name, city, session_id, reference_code, ip_address')
             .gte('created_at', ninetyDaysAgoIso)
             .order('created_at', { ascending: false })
             .limit(1000)
         ).catch(() => ({ data: [] })),
         Promise.resolve(
-          (supabase.from('campaign_offers') as any)
+          (db.from('campaign_offers') as any)
             .select('id, campaign_name, campaign_slug, headline, subheading, offer_badge, offer_title, offer_description, advance_amount, original_price, discount_text, cta_text, secondary_cta_text, terms, applicable_categories, target_locations, target_traffic_source, associated_utm_campaign, is_active, start_date, end_date, created_at, updated_at')
             .order('created_at', { ascending: false })
             .limit(100)
@@ -602,13 +602,13 @@ export default function CampaignAnalyticsPage() {
       'Event Type': b.event_type || 'Event Booking',
       'Location / City': b.venue || b.city || b.detected_location || 'N/A',
       'Event Date': b.event_date ? format(new Date(b.event_date), 'yyyy-MM-dd') : 'TBD',
-      'Budget': b.budget ? `₹${b.budget}` : 'Quote on Request',
+      'Budget': b.budget ? `â‚¹${b.budget}` : 'Quote on Request',
       'Traffic Source': 'Google Ads',
       'Campaign': b.campaign_name || b.utm_campaign || 'Google Ads Campaign',
       'Offer Shown': b.source_form || 'Google Ads Offer Instant Form',
       'Submission Time': b.created_at ? format(new Date(b.created_at), 'yyyy-MM-dd HH:mm') : 'N/A',
       'Payment Status': b.payment_status || (b.status === 'confirmed' ? 'paid' : 'unpaid'),
-      'Advance Amount': b.advance_amount ? `₹${b.advance_amount}` : 'N/A',
+      'Advance Amount': b.advance_amount ? `â‚¹${b.advance_amount}` : 'N/A',
       'Booking Status': b.status || 'pending',
       'GCLID': b.gclid || 'N/A'
     }));
@@ -672,12 +672,12 @@ export default function CampaignAnalyticsPage() {
               </h1>
               <p className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-2">
                 <span>Dedicated conversion funnel, city breakdown, advance payment date-locks &amp; ROI intelligence</span>
-                <span className="text-slate-300">•</span>
+                <span className="text-slate-300">â€¢</span>
                 <span className="text-emerald-600 font-medium flex items-center gap-1">
                   <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   Auto-sync active (10s)
                 </span>
-                <span className="text-slate-300">•</span>
+                <span className="text-slate-300">â€¢</span>
                 <span className="text-slate-400">Last updated: {format(lastUpdated, 'HH:mm:ss')}</span>
               </p>
             </div>
@@ -847,7 +847,7 @@ export default function CampaignAnalyticsPage() {
             <DollarSign className="w-4 h-4 text-amber-600" />
           </div>
           <div className="mt-2">
-            <div className="text-2xl font-bold text-amber-700">₹{metrics.totalRevenue.toLocaleString('en-IN')}</div>
+            <div className="text-2xl font-bold text-amber-700">â‚¹{metrics.totalRevenue.toLocaleString('en-IN')}</div>
             <div className="text-[11px] text-slate-500 mt-0.5">
               Direct booking value
             </div>
@@ -1027,7 +1027,7 @@ export default function CampaignAnalyticsPage() {
                       <td className="p-3 text-right text-slate-700">{c.leads}</td>
                       <td className="p-3 text-right font-semibold text-emerald-600">{c.payments}</td>
                       <td className="p-3 text-right font-bold text-slate-900">{c.bookings}</td>
-                      <td className="p-3 text-right font-bold text-amber-700">₹{c.revenue.toLocaleString('en-IN')}</td>
+                      <td className="p-3 text-right font-bold text-amber-700">â‚¹{c.revenue.toLocaleString('en-IN')}</td>
                       <td className="p-3 text-right font-bold text-slate-900">{c.conversionRate}%</td>
                     </tr>
                   ))}
@@ -1070,7 +1070,7 @@ export default function CampaignAnalyticsPage() {
                       <td className="p-3 text-right text-slate-700">{g.leads}</td>
                       <td className="p-3 text-right font-semibold text-emerald-600">{g.payments}</td>
                       <td className="p-3 text-right font-bold text-slate-900">{g.bookings}</td>
-                      <td className="p-3 text-right font-bold text-amber-700">₹{g.revenue.toLocaleString('en-IN')}</td>
+                      <td className="p-3 text-right font-bold text-amber-700">â‚¹{g.revenue.toLocaleString('en-IN')}</td>
                       <td className="p-3 text-right font-bold text-slate-900">{g.conversionRate}%</td>
                     </tr>
                   ))}
@@ -1092,7 +1092,7 @@ export default function CampaignAnalyticsPage() {
                       {offer.isActive ? 'Active Offer' : 'Paused'}
                     </span>
                     <span className="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                      Advance: ₹{offer.advanceAmount.toLocaleString('en-IN')}
+                      Advance: â‚¹{offer.advanceAmount.toLocaleString('en-IN')}
                     </span>
                   </div>
 
@@ -1118,7 +1118,7 @@ export default function CampaignAnalyticsPage() {
                   </div>
                   <div className="flex justify-between text-slate-600 pt-1 border-t border-slate-100 font-semibold">
                     <span>Attributed Revenue:</span>
-                    <span className="font-extrabold text-amber-700">₹{offer.revenue.toLocaleString('en-IN')}</span>
+                    <span className="font-extrabold text-amber-700">â‚¹{offer.revenue.toLocaleString('en-IN')}</span>
                   </div>
                 </div>
 
@@ -1234,14 +1234,14 @@ export default function CampaignAnalyticsPage() {
                           {b.event_date ? format(new Date(b.event_date), 'dd MMM yyyy') : 'TBD'}
                         </td>
                         <td className="p-3 text-slate-700">
-                          {b.budget ? `₹${b.budget}` : 'Quote on request'}
+                          {b.budget ? `â‚¹${b.budget}` : 'Quote on request'}
                         </td>
                         <td className="p-3 text-slate-600 font-medium">
                           {b.campaign_name || b.utm_campaign || 'Google Ads'}
                         </td>
                         <td className="p-3">
                           <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${b.payment_status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>
-                            {b.payment_status === 'paid' ? `Paid ₹${b.advance_amount || 2499}` : 'Unpaid'}
+                            {b.payment_status === 'paid' ? `Paid â‚¹${b.advance_amount || 2499}` : 'Unpaid'}
                           </span>
                         </td>
                         <td className="p-3">
@@ -1344,7 +1344,7 @@ export default function CampaignAnalyticsPage() {
 
               <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">Advance Amount (₹)</label>
+                  <label className="font-semibold text-slate-700">Advance Amount (â‚¹)</label>
                   <input
                     type="number"
                     required
@@ -1355,7 +1355,7 @@ export default function CampaignAnalyticsPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">Original Price (₹)</label>
+                  <label className="font-semibold text-slate-700">Original Price (â‚¹)</label>
                   <input
                     type="number"
                     value={editingCampaign.original_price || 10000}
@@ -1464,7 +1464,7 @@ export default function CampaignAnalyticsPage() {
                         </span>
                       </div>
                       <div className="text-slate-500 text-[11px] mt-0.5">
-                        Advance Lock: <span className="font-semibold text-amber-700">₹{c.advance_amount}</span> • Slug: <span className="font-mono">{c.campaign_slug}</span>
+                        Advance Lock: <span className="font-semibold text-amber-700">â‚¹{c.advance_amount}</span> â€¢ Slug: <span className="font-mono">{c.campaign_slug}</span>
                       </div>
                     </div>
 

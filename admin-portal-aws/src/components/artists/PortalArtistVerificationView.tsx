@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import {
   executeAdminArtistWriteWithSlugRetry,
   generateUniqueArtistIdentityInDb,
@@ -90,7 +90,7 @@ export function PortalArtistVerificationView() {
   const fetchPortalArtists = useCallback(async () => {
     setLoading(true);
     try {
-      let query = (supabase.from('artists') as any)
+      let query = (db.from('artists') as any)
         .select('id, user_id, artist_no, name, stage_name, public_alias, public_slug, public_code, alias, slug, email, phone_no, category, sub_category, city, state, country, bio, experience_years, price_min, price_max, cover_image_url, profile_image_url, gallery_images, video_url, cloudflare_video_url, verification_status, rejection_reason, profile_completion, profile_submitted_at, verified_at, is_live, is_featured, created_at')
         .not('verification_status', 'is', null);
 
@@ -132,7 +132,7 @@ export function PortalArtistVerificationView() {
     try {
       const startingPrice = selectedArtist.submitted_pricing?.starting_price || selectedArtist.price_min || 5000;
       const approvedIdentity = await generateUniqueArtistIdentityInDb(
-        supabase,
+        db,
         {
           stageName: selectedArtist.stage_name,
           fullName: selectedArtist.name,
@@ -157,16 +157,16 @@ export function PortalArtistVerificationView() {
       };
 
       const { error } = await executeAdminArtistWriteWithSlugRetry(
-        supabase,
+        db,
         { stageName: selectedArtist.stage_name, fullName: selectedArtist.name, excludeId: selectedArtist.id },
         approvalPayload,
         async (payloadToUpdate) =>
-          (supabase.from('artists') as any).update(payloadToUpdate).eq('id', selectedArtist.id)
+          (db.from('artists') as any).update(payloadToUpdate).eq('id', selectedArtist.id)
       );
 
       if (error) throw error;
       try {
-        await (supabase.from('artist_verification_history') as any).insert([
+        await (db.from('artist_verification_history') as any).insert([
           {
             artist_id: selectedArtist.id,
             previous_status: selectedArtist.verification_status,
@@ -177,11 +177,11 @@ export function PortalArtistVerificationView() {
       } catch (e) {
       }
       try {
-        await (supabase.from('artist_notifications') as any).insert([
+        await (db.from('artist_notifications') as any).insert([
           {
             artist_id: selectedArtist.id,
             user_id: selectedArtist.user_id,
-            title: '🎉 Profile Approved & Verified!',
+            title: 'ðŸŽ‰ Profile Approved & Verified!',
             message: 'Congratulations! Your profile has been verified and published to the live Magnevents platform. Clients can now book you with 0% commission fees.',
             type: 'verification',
             action_url: '/dashboard',
@@ -192,7 +192,7 @@ export function PortalArtistVerificationView() {
       }
 
       toast({
-        title: '✅ Artist Approved & Published!',
+        title: 'âœ… Artist Approved & Published!',
         description: `${selectedArtist.name} is now verified and live on Magnevents.`,
       });
 
@@ -224,7 +224,7 @@ export function PortalArtistVerificationView() {
 
     setActionLoading(true);
     try {
-      const { error } = await (supabase.from('artists') as any)
+      const { error } = await (db.from('artists') as any)
         .update({
           verification_status: 'rejected',
           is_live: false,
@@ -237,7 +237,7 @@ export function PortalArtistVerificationView() {
 
       // Log history
       try {
-        await (supabase.from('artist_verification_history') as any).insert([
+        await (db.from('artist_verification_history') as any).insert([
           {
             artist_id: selectedArtist.id,
             previous_status: selectedArtist.verification_status,
@@ -251,11 +251,11 @@ export function PortalArtistVerificationView() {
 
       // Send notification
       try {
-        await (supabase.from('artist_notifications') as any).insert([
+        await (db.from('artist_notifications') as any).insert([
           {
             artist_id: selectedArtist.id,
             user_id: selectedArtist.user_id,
-            title: '⚠️ Verification Action Required',
+            title: 'âš ï¸ Verification Action Required',
             message: rejectionReason.trim(),
             type: 'verification',
             action_url: '/verification',
@@ -444,7 +444,7 @@ export function PortalArtistVerificationView() {
                         </div>
                         {pricing?.solo_price ? (
                           <div className="text-[10px] text-slate-400">
-                            Solo: ₹{Number(pricing.solo_price).toLocaleString('en-IN')}
+                            Solo: â‚¹{Number(pricing.solo_price).toLocaleString('en-IN')}
                           </div>
                         ) : null}
                       </td>
@@ -568,25 +568,25 @@ export function PortalArtistVerificationView() {
                   <div className="p-2.5 rounded-lg bg-white border border-emerald-100">
                     <span className="text-slate-400 block text-[10px] uppercase">Starting Rate</span>
                     <span className="font-bold text-emerald-700 text-sm">
-                      ₹{Number(selectedArtist.submitted_pricing?.starting_price || 0).toLocaleString('en-IN')}
+                      â‚¹{Number(selectedArtist.submitted_pricing?.starting_price || 0).toLocaleString('en-IN')}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-lg bg-white border border-emerald-100">
                     <span className="text-slate-400 block text-[10px] uppercase">Solo Rate</span>
                     <span className="font-bold text-slate-800 text-sm">
-                      ₹{Number(selectedArtist.submitted_pricing?.solo_price || 0).toLocaleString('en-IN')}
+                      â‚¹{Number(selectedArtist.submitted_pricing?.solo_price || 0).toLocaleString('en-IN')}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-lg bg-white border border-emerald-100">
                     <span className="text-slate-400 block text-[10px] uppercase">Acoustic Duo</span>
                     <span className="font-bold text-slate-800 text-sm">
-                      ₹{Number(selectedArtist.submitted_pricing?.duo_price || 0).toLocaleString('en-IN')}
+                      â‚¹{Number(selectedArtist.submitted_pricing?.duo_price || 0).toLocaleString('en-IN')}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-lg bg-white border border-emerald-100">
                     <span className="text-slate-400 block text-[10px] uppercase">Full Live Band</span>
                     <span className="font-bold text-slate-800 text-sm">
-                      ₹{Number(selectedArtist.submitted_pricing?.band_price || 0).toLocaleString('en-IN')}
+                      â‚¹{Number(selectedArtist.submitted_pricing?.band_price || 0).toLocaleString('en-IN')}
                     </span>
                   </div>
                 </div>

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import nodemailer from 'nodemailer';
 import { logEmailToDynamo } from '@/lib/aws/emailLogs';
 
@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     if (!bookingId || !to || !subject || !message) {
       return new NextResponse('Missing required parameters', { status: 400 });
     }
-    const { createClient } = require('@supabase/supabase-js');
+    const { createClient } = require('@db/db-js');
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
     const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
     const serverSupabase = createClient(supabaseUrl, supabaseKey);
@@ -150,7 +150,7 @@ export async function POST(req: Request) {
             </div>
             <p style="font-size: 12px; color: #94a3b8; margin: 0 0 8px 0;">This email was sent by Magnevents Artist Booking Agency.</p>
             <p style="font-size: 12px; color: #94a3b8; margin: 0; font-weight: 500;">
-              © ${new Date().getFullYear()} Magnevents. All rights reserved. &nbsp;|&nbsp; <a href="https://magnevents.in/privacy" style="color: #94a3b8; text-decoration: underline;">Privacy</a> &nbsp;|&nbsp; <a href="https://magnevents.in/terms" style="color: #94a3b8; text-decoration: underline;">Terms</a>
+              Â© ${new Date().getFullYear()} Magnevents. All rights reserved. &nbsp;|&nbsp; <a href="https://magnevents.in/privacy" style="color: #94a3b8; text-decoration: underline;">Privacy</a> &nbsp;|&nbsp; <a href="https://magnevents.in/terms" style="color: #94a3b8; text-decoration: underline;">Terms</a>
             </p>
           </div>
         </div>

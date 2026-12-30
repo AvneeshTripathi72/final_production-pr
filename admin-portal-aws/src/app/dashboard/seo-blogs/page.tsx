@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
 import { useState, useEffect, useCallback } from 'react';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Loader2, FileText, Wand2, Trash2, CheckCircle2, ExternalLink } from 'lucide-react';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 
@@ -17,7 +17,7 @@ export default function SeoBlogs() {
 
   const fetchCities = async () => {
     try {
-      const { data } = await (supabase.from('seo_cities') as any).select('id, name').order('name');
+      const { data } = await (db.from('seo_cities') as any).select('id, name').order('name');
       setCities(data || []);
     } catch (error) {
       console.error(error);
@@ -27,7 +27,7 @@ export default function SeoBlogs() {
   const fetchBlogs = useCallback(async () => {
     setLoading(true);
     try {
-      let query = (supabase.from('seo_blogs') as any).select('*, seo_cities(name, slug)').order('created_at', { ascending: false });
+      let query = (db.from('seo_blogs') as any).select('*, seo_cities(name, slug)').order('created_at', { ascending: false });
       if (selectedCityId !== 'all') {
         query = query.eq('city_id', selectedCityId);
       }
@@ -52,7 +52,7 @@ export default function SeoBlogs() {
   const toggleStatus = async (id: string, currentStatus: string) => {
     const newStatus = currentStatus === 'published' ? 'draft' : 'published';
     try {
-      await (supabase.from('seo_blogs') as any).update({ status: newStatus }).eq('id', id);
+      await (db.from('seo_blogs') as any).update({ status: newStatus }).eq('id', id);
       fetchBlogs();
     } catch (err: any) {
       toast({ variant: 'destructive', title: 'Error', description: err.message });
@@ -62,7 +62,7 @@ export default function SeoBlogs() {
   const handleDelete = async (id: string) => {
     if (!await confirmAction('Delete Confirmation', 'Are you sure you want to delete this SEO blog?', 'danger')) return;
     try {
-      await (supabase.from('seo_blogs') as any).delete().eq('id', id);
+      await (db.from('seo_blogs') as any).delete().eq('id', id);
       toast({ title: 'Deleted', description: 'SEO blog removed.' });
       fetchBlogs();
     } catch (error: any) {

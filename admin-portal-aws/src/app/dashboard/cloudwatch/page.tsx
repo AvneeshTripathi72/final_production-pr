@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -22,7 +22,7 @@ import {
   TerminalSquare,
   Zap,
 } from 'lucide-react';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import {
   Area,
@@ -148,7 +148,7 @@ function formatTimeShort(iso: string) {
 }
 
 function formatUptime(sec: number) {
-  if (!Number.isFinite(sec) || sec <= 0) return '—';
+  if (!Number.isFinite(sec) || sec <= 0) return 'â€”';
   const d = Math.floor(sec / 86400);
   const h = Math.floor((sec % 86400) / 3600);
   const m = Math.floor((sec % 3600) / 60);
@@ -167,7 +167,7 @@ export default function CloudWatchPage() {
   const [lastEmailSent, setLastEmailSent] = useState<{ to: string; at: string } | null>(null);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: sessionData }) => {
+    db.auth.getSession().then(({ data: sessionData }) => {
       const email =
         (sessionData?.session as any)?.user?.email ||
         process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL ||
@@ -298,7 +298,7 @@ export default function CloudWatchPage() {
             </div>
             <p className="text-xs font-semibold text-slate-500 mt-1">
               {snap
-                ? `${snap.instance.instanceId} · ${snap.instance.instanceType} (${snap.instance.architecture}) · ${snap.region} · ${snap.instance.domain}`
+                ? `${snap.instance.instanceId} Â· ${snap.instance.instanceType} (${snap.instance.architecture}) Â· ${snap.region} Â· ${snap.instance.domain}`
                 : 'Live EC2 metrics, auto-recovery alarms, 50 req/hr rate limits (300/hr allowlist) & CloudWatch error logs'}
             </p>
           </div>
@@ -379,7 +379,7 @@ export default function CloudWatchPage() {
           <div>
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Live Origin Ping</span>
             <p className="text-sm font-black text-slate-900 mt-0.5">
-              {probe ? (probe.ok ? `HTTP ${probe.statusCode} · ${probe.latencyMs}ms` : `Down (${probe.statusCode || 'ERR'})`) : 'Checking...'}
+              {probe ? (probe.ok ? `HTTP ${probe.statusCode} Â· ${probe.latencyMs}ms` : `Down (${probe.statusCode || 'ERR'})`) : 'Checking...'}
             </p>
           </div>
           {probe?.ok ? <CheckCircle2 size={20} className="text-emerald-500" /> : <AlertTriangle size={20} className="text-amber-500" />}
@@ -389,7 +389,7 @@ export default function CloudWatchPage() {
           <div>
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">EC2 Uptime</span>
             <p className="text-sm font-black text-slate-900 mt-0.5">
-              {snap ? formatUptime(snap.instance.uptimeSeconds) : '—'}
+              {snap ? formatUptime(snap.instance.uptimeSeconds) : 'â€”'}
             </p>
           </div>
           <Clock size={20} className="text-indigo-500" />
@@ -441,7 +441,7 @@ export default function CloudWatchPage() {
                 <span className="text-xs font-bold text-slate-500">Load 1m: {snap.current.load1m}</span>
               </div>
               <p className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-lg px-2.5 py-1 inline-block">
-                CPU Credit Balance: {snap.current.cpuCredits ?? '—'}
+                CPU Credit Balance: {snap.current.cpuCredits ?? 'â€”'}
               </p>
             </div>
 
@@ -507,7 +507,7 @@ export default function CloudWatchPage() {
                     <div className="min-w-0">
                       <p className="text-xs font-black text-slate-900 truncate">{c.name}</p>
                       <p className="text-[11px] text-slate-500 font-medium truncate">
-                        CPU {c.cpuPct} · RAM {c.memUsage} · Net {c.netIo}
+                        CPU {c.cpuPct} Â· RAM {c.memUsage} Â· Net {c.netIo}
                       </p>
                     </div>
                     <span
@@ -672,7 +672,7 @@ export default function CloudWatchPage() {
                     >
                       <span className="font-mono font-bold text-slate-800 truncate">{row.ip}</span>
                       <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-black border border-amber-200">
-                        {row.hits} × 429
+                        {row.hits} Ã— 429
                       </span>
                     </div>
                   ))}

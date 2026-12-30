@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from '@db/db-js';
 import { logEmailToDynamo } from '@/lib/aws/emailLogs';
 
 export async function GET(req: Request) {
   try {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
     const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const db = createClient(supabaseUrl, supabaseKey);
 
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
@@ -26,7 +26,7 @@ export async function GET(req: Request) {
     let error = null;
 
     if (type === 'duplicate_approval') {
-      const { error: err } = await supabase
+      const { error: err } = await db
         .from('duplicate_approvals')
         .update({
           status: action === 'approve' ? 'approved' : 'rejected',
@@ -36,7 +36,7 @@ export async function GET(req: Request) {
         .eq('id', id);
       error = err;
     } else if (type === 'pricing_plan') {
-      const { error: err } = await supabase
+      const { error: err } = await db
         .from('pricing_plans')
         .update({
           is_live: action === 'approve',
@@ -45,7 +45,7 @@ export async function GET(req: Request) {
         .eq('id', id);
       error = err;
     } else if (type === 'client_request') {
-      const { data: booking, error: fetchErr } = await supabase
+      const { data: booking, error: fetchErr } = await db
         .from('bookings')
         .select('*, artists(name)')
         .eq('id', id)
@@ -67,7 +67,7 @@ export async function GET(req: Request) {
         if (action === 'confirm' || action === 'approve') newStatus = 'confirmed';
         else if (action === 'more_info') newStatus = 'pending';
 
-        const { error: err } = await supabase
+        const { error: err } = await db
           .from('bookings')
           .update({ status: newStatus })
           .eq('id', id);

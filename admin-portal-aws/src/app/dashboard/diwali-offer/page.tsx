@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import { Sparkles, Gift, Tag, Percent, Calendar, Eye, Laptop, Smartphone, Save, RefreshCw, TrendingUp, Users, ExternalLink, Search, Download, ShieldCheck, Layers, MapPin, Sliders } from 'lucide-react';
 import { format, subDays, startOfDay, endOfDay, isWithinInterval, parseISO } from 'date-fns';
@@ -25,15 +25,15 @@ interface DiwaliSettings {
 }
 const DEFAULT_SETTINGS: DiwaliSettings = {
   isVisible: true,
-  leftText: "🎁 A Diwali Gift for You! Get 10% EXTRA OFF",
-  rightText: "Use Code: DIW100 →",
+  leftText: "ðŸŽ A Diwali Gift for You! Get 10% EXTRA OFF",
+  rightText: "Use Code: DIW100 â†’",
   couponCode: "DIW100",
   discountPercent: 10,
   minBookingValue: 10000,
   campaignName: "Diwali Special",
-  formHeading: "Your Diwali Gift Is Waiting! 🎁",
+  formHeading: "Your Diwali Gift Is Waiting! ðŸŽ",
   supportingMessage: "Make Your Celebration Special, Spend a Little Less!",
-  offerHighlight: "Enjoy an additional 10% discount on event bookings of ₹10,000 or more.",
+  offerHighlight: "Enjoy an additional 10% discount on event bookings of â‚¹10,000 or more.",
   ctaText: "CLAIM MY 10% DISCOUNT",
   startDate: "2026-10-01",
   expiryDate: "2026-11-30"
@@ -61,7 +61,7 @@ export default function DiwaliOfferManagementPage() {
   const fetchSettings = useCallback(async () => {
     setLoadingSettings(true);
     try {
-      const { data, error } = await (supabase.from('top_ad_settings') as any)
+      const { data, error } = await (db.from('top_ad_settings') as any)
         .select('*')
         .eq('id', 3)
         .single();
@@ -98,12 +98,12 @@ export default function DiwaliOfferManagementPage() {
     try {
       const [eventsRes, bookingsRes] = await Promise.all([
         Promise.resolve(
-          (supabase.from('campaign_funnel_events') as any)
+          (db.from('campaign_funnel_events') as any)
             .select('*')
             .order('created_at', { ascending: false })
             .limit(4000)
         ).catch(() => ({ data: [] })),
-        (supabase.from('bookings') as any)
+        (db.from('bookings') as any)
           .select('*')
           .order('created_at', { ascending: false })
           .limit(3000)
@@ -143,7 +143,7 @@ export default function DiwaliOfferManagementPage() {
     };
     try {
       const jsonStr = JSON.stringify(newSettings);
-      const { error } = await (supabase.from('top_ad_settings') as any).upsert({
+      const { error } = await (db.from('top_ad_settings') as any).upsert({
         id: 3,
         is_visible: updatedVisible,
         text_desktop: jsonStr,
@@ -394,10 +394,10 @@ export default function DiwaliOfferManagementPage() {
         'Event Category': item.event_type || item.category || 'Wedding',
         'Event City': item.location || item.city || 'N/A',
         'Event Date': item.date || item.event_date || 'N/A',
-        'Estimated Budget (₹)': budgetNum > 0 ? budgetNum : 'N/A',
+        'Estimated Budget (â‚¹)': budgetNum > 0 ? budgetNum : 'N/A',
         'Coupon Applied': settings.couponCode,
-        'Diwali Savings (₹)': discountVal,
-        'Final Estimate (₹)': budgetNum > 0 ? budgetNum - discountVal : 'N/A',
+        'Diwali Savings (â‚¹)': discountVal,
+        'Final Estimate (â‚¹)': budgetNum > 0 ? budgetNum - discountVal : 'N/A',
         'Traffic Source': item.utm_source || 'direct',
         'UTM Campaign': item.utm_campaign || 'diwali_special',
         'Created At': item.created_at ? format(new Date(item.created_at), 'yyyy-MM-dd HH:mm:ss') : 'N/A'
@@ -424,7 +424,7 @@ export default function DiwaliOfferManagementPage() {
                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                   : 'bg-rose-50 text-rose-700 border border-rose-200'
               }`}>
-                {settings.isVisible ? '● Live Active' : '○ Disabled'}
+                {settings.isVisible ? 'â— Live Active' : 'â—‹ Disabled'}
               </span>
             </div>
             <p className="text-sm text-gray-500 mt-1">
@@ -529,7 +529,7 @@ export default function DiwaliOfferManagementPage() {
                     value={settings.leftText}
                     onChange={(e) => setSettings({ ...settings, leftText: e.target.value })}
                     className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-medium"
-                    placeholder="🎁 A Diwali Gift for You! Get 10% EXTRA OFF"
+                    placeholder="ðŸŽ A Diwali Gift for You! Get 10% EXTRA OFF"
                   />
                   <p className="text-xs text-gray-400 mt-1.5">Includes emoji and main value hook</p>
                 </div>
@@ -542,7 +542,7 @@ export default function DiwaliOfferManagementPage() {
                     value={settings.rightText}
                     onChange={(e) => setSettings({ ...settings, rightText: e.target.value })}
                     className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-medium"
-                    placeholder="Use Code: DIW100 →"
+                    placeholder="Use Code: DIW100 â†’"
                   />
                   <p className="text-xs text-gray-400 mt-1.5">Action trigger with code and arrow</p>
                 </div>
@@ -591,7 +591,7 @@ export default function DiwaliOfferManagementPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">
-                    Min Booking Value (₹)
+                    Min Booking Value (â‚¹)
                   </label>
                   <div className="relative">
                     <input
@@ -603,7 +603,7 @@ export default function DiwaliOfferManagementPage() {
                       className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-bold"
                       placeholder="10000"
                     />
-                    <span className="absolute left-3 top-2.5 text-sm font-bold text-gray-400">₹</span>
+                    <span className="absolute left-3 top-2.5 text-sm font-bold text-gray-400">â‚¹</span>
                   </div>
                 </div>
               </div>
@@ -652,7 +652,7 @@ export default function DiwaliOfferManagementPage() {
                     value={settings.formHeading}
                     onChange={(e) => setSettings({ ...settings, formHeading: e.target.value })}
                     className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-medium"
-                    placeholder="Your Diwali Gift Is Waiting! 🎁"
+                    placeholder="Your Diwali Gift Is Waiting! ðŸŽ"
                   />
                 </div>
 
@@ -679,7 +679,7 @@ export default function DiwaliOfferManagementPage() {
                       value={settings.offerHighlight}
                       onChange={(e) => setSettings({ ...settings, offerHighlight: e.target.value })}
                       className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-medium"
-                      placeholder="Enjoy an additional 10% discount on event bookings of ₹10,000 or more."
+                      placeholder="Enjoy an additional 10% discount on event bookings of â‚¹10,000 or more."
                     />
                   </div>
 
@@ -707,7 +707,7 @@ export default function DiwaliOfferManagementPage() {
               </div>
 
               <p className="text-xs text-gray-600 leading-relaxed">
-                Test the backend coupon validation matrix in real time. Disallows discounts below ₹{settings.minBookingValue.toLocaleString('en-IN')}.
+                Test the backend coupon validation matrix in real time. Disallows discounts below â‚¹{settings.minBookingValue.toLocaleString('en-IN')}.
               </p>
 
               <div>
@@ -723,7 +723,7 @@ export default function DiwaliOfferManagementPage() {
                     onChange={(e) => setTestBudget(Number(e.target.value))}
                     className="w-full pl-9 pr-4 py-2.5 bg-white rounded-xl border border-amber-200 text-sm font-bold text-gray-900 focus:ring-2 focus:ring-amber-500 focus:outline-none"
                   />
-                  <span className="absolute left-3 top-2.5 text-sm font-bold text-gray-400">₹</span>
+                  <span className="absolute left-3 top-2.5 text-sm font-bold text-gray-400">â‚¹</span>
                 </div>
               </div>
               <div className="flex items-center flex-wrap gap-2">
@@ -737,14 +737,14 @@ export default function DiwaliOfferManagementPage() {
                         : 'bg-white text-gray-600 border border-amber-200 hover:bg-amber-50'
                     }`}
                   >
-                    ₹{amt.toLocaleString('en-IN')}
+                    â‚¹{amt.toLocaleString('en-IN')}
                   </button>
                 ))}
               </div>
               <div className="bg-white rounded-xl p-4 border border-amber-100 shadow-sm space-y-3">
                 <div className="flex items-center justify-between text-xs text-gray-500">
                   <span>Gross Budget:</span>
-                  <span className="font-semibold text-gray-900">₹{testSavings.amount.toLocaleString('en-IN')}</span>
+                  <span className="font-semibold text-gray-900">â‚¹{testSavings.amount.toLocaleString('en-IN')}</span>
                 </div>
 
                 <div className="flex items-center justify-between text-xs">
@@ -754,19 +754,19 @@ export default function DiwaliOfferManagementPage() {
                       ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                       : 'bg-rose-50 text-rose-700 border border-rose-200'
                   }`}>
-                    {testSavings.isEligible ? 'Eligible for Extra 10% OFF' : 'Not Eligible (Min ₹10,000)'}
+                    {testSavings.isEligible ? 'Eligible for Extra 10% OFF' : 'Not Eligible (Min â‚¹10,000)'}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between text-xs text-amber-600 font-semibold">
                   <span>Diwali Savings ({testSavings.pct}%):</span>
-                  <span>- ₹{testSavings.discountAmt.toLocaleString('en-IN')}</span>
+                  <span>- â‚¹{testSavings.discountAmt.toLocaleString('en-IN')}</span>
                 </div>
 
                 <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
                   <span className="text-sm font-bold text-gray-900">Final Client Payable:</span>
                   <span className="text-base font-extrabold text-emerald-600">
-                    ₹{testSavings.finalAmt.toLocaleString('en-IN')}
+                    â‚¹{testSavings.finalAmt.toLocaleString('en-IN')}
                   </span>
                 </div>
               </div>
@@ -873,7 +873,7 @@ export default function DiwaliOfferManagementPage() {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 500 }}>
-                    <span style={{ fontSize: '14px' }}>🎁</span>
+                    <span style={{ fontSize: '14px' }}>ðŸŽ</span>
                     <span>
                       A Diwali Gift for You!{' '}
                       <span style={{ fontWeight: 700, color: '#FFD166' }}>
@@ -893,7 +893,7 @@ export default function DiwaliOfferManagementPage() {
                     >
                       {settings.couponCode}
                     </span>
-                    <span style={{ color: '#FFD166', fontWeight: 700 }}>→</span>
+                    <span style={{ color: '#FFD166', fontWeight: 700 }}>â†’</span>
                   </div>
                 </div>
               ) : (
@@ -941,7 +941,7 @@ export default function DiwaliOfferManagementPage() {
                   onClick={() => setPreviewFormOpen(false)}
                   className="absolute right-4 top-4 text-gray-400 hover:text-white p-2"
                 >
-                  ✕
+                  âœ•
                 </button>
                 <div className="space-y-1.5 text-center">
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase tracking-wider mb-1">
@@ -964,16 +964,16 @@ export default function DiwaliOfferManagementPage() {
                 <div className="space-y-2 bg-[#1b1b1e] p-4 rounded-2xl border border-gray-800">
                   <div className="flex justify-between text-xs">
                     <span className="text-gray-400">Selected Event Budget:</span>
-                    <span className="font-bold text-white">₹{testSavings.amount.toLocaleString('en-IN')}</span>
+                    <span className="font-bold text-white">â‚¹{testSavings.amount.toLocaleString('en-IN')}</span>
                   </div>
                   <div className="flex justify-between text-xs text-amber-400">
                     <span>Diwali Savings:</span>
-                    <span className="font-bold">- ₹{testSavings.discountAmt.toLocaleString('en-IN')}</span>
+                    <span className="font-bold">- â‚¹{testSavings.discountAmt.toLocaleString('en-IN')}</span>
                   </div>
                   <div className="pt-2 border-t border-gray-800 flex justify-between text-xs font-bold">
                     <span className="text-gray-300">Net Estimated Amount:</span>
                     <span className="text-emerald-400 font-extrabold text-sm">
-                      ₹{testSavings.finalAmt.toLocaleString('en-IN')}
+                      â‚¹{testSavings.finalAmt.toLocaleString('en-IN')}
                     </span>
                   </div>
                 </div>
@@ -1047,13 +1047,13 @@ export default function DiwaliOfferManagementPage() {
 
             <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
               <div className="text-gray-400 text-xs font-medium mb-1">Total Pipeline</div>
-              <div className="text-xl font-black text-gray-900">₹{metrics.grossPipeline.toLocaleString('en-IN')}</div>
+              <div className="text-xl font-black text-gray-900">â‚¹{metrics.grossPipeline.toLocaleString('en-IN')}</div>
               <div className="text-[11px] text-gray-400 mt-1">Gross Booking Budget</div>
             </div>
 
             <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
               <div className="text-gray-400 text-xs font-medium mb-1">Discounts Granted</div>
-              <div className="text-xl font-black text-amber-600">₹{metrics.totalDiscountGranted.toLocaleString('en-IN')}</div>
+              <div className="text-xl font-black text-amber-600">â‚¹{metrics.totalDiscountGranted.toLocaleString('en-IN')}</div>
               <div className="text-[11px] text-amber-600 mt-1">Code: {settings.couponCode}</div>
             </div>
           </div>
@@ -1135,7 +1135,7 @@ export default function DiwaliOfferManagementPage() {
                     <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-gray-100">
                       <div>
                         <div className="text-xs font-bold text-gray-900">{cat.category}</div>
-                        <div className="text-[11px] text-gray-500">₹{cat.pipeline.toLocaleString('en-IN')} pipeline</div>
+                        <div className="text-[11px] text-gray-500">â‚¹{cat.pipeline.toLocaleString('en-IN')} pipeline</div>
                       </div>
                       <div className="text-right">
                         <div className="text-xs font-bold text-amber-600">{cat.leads} Leads</div>
@@ -1164,7 +1164,7 @@ export default function DiwaliOfferManagementPage() {
                     <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-gray-100">
                       <div>
                         <div className="text-xs font-bold text-gray-900">{c.city}</div>
-                        <div className="text-[11px] text-gray-500">₹{c.pipeline.toLocaleString('en-IN')} gross budget</div>
+                        <div className="text-[11px] text-gray-500">â‚¹{c.pipeline.toLocaleString('en-IN')} gross budget</div>
                       </div>
                       <div className="text-right">
                         <div className="text-xs font-bold text-emerald-600">{c.leads} Leads</div>
@@ -1274,10 +1274,10 @@ export default function DiwaliOfferManagementPage() {
                           {item.date || item.event_date || 'N/A'}
                         </td>
                         <td className="py-3.5 px-4 font-bold text-gray-900">
-                          {budgetNum > 0 ? `₹${budgetNum.toLocaleString('en-IN')}` : item.budget || 'N/A'}
+                          {budgetNum > 0 ? `â‚¹${budgetNum.toLocaleString('en-IN')}` : item.budget || 'N/A'}
                         </td>
                         <td className="py-3.5 px-4 font-bold text-emerald-600">
-                          {discountAmt > 0 ? `- ₹${discountAmt.toLocaleString('en-IN')}` : 'Not Eligible'}
+                          {discountAmt > 0 ? `- â‚¹${discountAmt.toLocaleString('en-IN')}` : 'Not Eligible'}
                         </td>
                         <td className="py-3.5 px-4 text-gray-400 text-[11px]">
                           {item.created_at ? format(new Date(item.created_at), 'dd MMM yyyy, HH:mm') : 'N/A'}

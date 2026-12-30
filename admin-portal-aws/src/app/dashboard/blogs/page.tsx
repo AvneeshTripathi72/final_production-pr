@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 
 import { useState, useEffect, useCallback } from 'react';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Plus, Loader2, FileText, Pencil, Trash2, Image as ImageIcon, CheckCircle2, XCircle, ExternalLink } from 'lucide-react';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import { BlogEditorModal } from '@/components/blog/BlogEditorModal';
 
@@ -21,7 +21,7 @@ export default function BlogManagement() {
   const fetchBlogs = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await (supabase.from('blogs') as any)
+      const { data, error } = await (db.from('blogs') as any)
         .select('id, slug, title, subtitle, img, image_url, is_published, created_at, updated_at')
         .order('created_at', { ascending: false })
         .limit(100);
@@ -70,7 +70,7 @@ export default function BlogManagement() {
     try {
       const slug = data.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
       if (editingPost) {
-        const { error } = await (supabase.from('blogs') as any).update({
+        const { error } = await (db.from('blogs') as any).update({
           title: data.title,
           subtitle: data.subtitle,
           image_url: data.image_url,
@@ -80,7 +80,7 @@ export default function BlogManagement() {
         if (error) throw error;
         toast({ title: 'Updated', description: 'Blog post updated successfully.' });
       } else {
-        const { error } = await (supabase.from('blogs') as any).insert([{
+        const { error } = await (db.from('blogs') as any).insert([{
           title: data.title,
           subtitle: data.subtitle,
           image_url: data.image_url,

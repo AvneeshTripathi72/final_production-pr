@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Collision-safe artist identity generator for Admin Portal approvals & inserts.
  * Ensures every approved/created artist has unique `public_slug`, `public_code`, and PII-free `public_alias`.
  */
@@ -44,7 +44,7 @@ export function sanitizeStageTokens(
   }
 
   cleaned = cleaned
-    .replace(/\s*(?:\[[A-Z]{2,5}-[A-Z0-9]{3,8}\]|•\s*[A-Z]{2,5}-[A-Z0-9]{3,8})\s*$/i, '')
+    .replace(/\s*(?:\[[A-Z]{2,5}-[A-Z0-9]{3,8}\]|â€¢\s*[A-Z]{2,5}-[A-Z0-9]{3,8})\s*$/i, '')
     .replace(/^(singer|mr|ms|mrs|dr|pt|ustad)\.?\s+/i, '')
     .replace(/@[A-Za-z0-9_.]+/g, '')
     .replace(/\s+/g, ' ')
@@ -162,8 +162,7 @@ export async function generateUniqueArtistIdentityInDb(
   };
 }
 
-export async function executeAdminArtistWriteWithSlugRetry(
-  supabaseClient: any,
+export async function executeAdminArtistWriteWithSlugRetry(dbClient: any,
   identitySeed: { stageName?: string | null; fullName?: string | null; excludeId?: string | null },
   basePayload: Record<string, any>,
   writeFn: (payloadToWrite: Record<string, any>) => Promise<{ data?: any; error: any }>,

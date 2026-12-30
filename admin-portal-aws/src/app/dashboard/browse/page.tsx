@@ -1,7 +1,7 @@
 "use client";
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { 
   Loader2, Mic2, Star, MapPin,
   ChevronLeft, ChevronRight, Globe,
@@ -30,10 +30,10 @@ function BrowseArtistsContent() {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
+        const { data: { session } } = await db.auth.getSession();
         const user = (session as any)?.user;
         if (user) {
-          const { data } = await (supabase.from('profiles') as any).select('role, can_view_all_artists').eq('id', user.id).single();
+          const { data } = await (db.from('profiles') as any).select('role, can_view_all_artists').eq('id', user.id).single();
           const isSuperAdmin = data?.role === 'super_admin' || user.email?.toLowerCase() === process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL?.toLowerCase();
           setCurrentUser({ id: user.id, canViewAll: !!(isSuperAdmin || data?.can_view_all_artists) });
         } else {
@@ -84,7 +84,7 @@ function BrowseArtistsContent() {
     if (!currentUser) return;
     setLoading(true);
     try {
-      let query = (supabase
+      let query = (db
         .from('artists') as any)
         .select('*, artist_images!fk_artist_id(image_url)');
 
@@ -165,7 +165,7 @@ function BrowseArtistsContent() {
   const handleDeleteArtist = async (id: string, name: string) => {
     if (!await confirmAction('Admin Verification Required', `Are you sure you want to delete ${name}? This will also remove all their images from storage.`, 'danger')) return;
     try {
-          const { data: images } = await (supabase
+          const { data: images } = await (db
         .from('artist_images') as any)
         .select('image_url')
         .eq('artist_id', id);
@@ -177,8 +177,8 @@ function BrowseArtistsContent() {
           body: JSON.stringify({ imageUrls }),
         });
       }
-      await (supabase.from('artist_images') as any).delete().eq('artist_id', id);
-      const { error } = await (supabase.from('artists') as any).delete().eq('id', id);
+      await (db.from('artist_images') as any).delete().eq('artist_id', id);
+      const { error } = await (db.from('artists') as any).delete().eq('id', id);
       if (error) throw error;
       toast({ title: 'Deleted', description: `${name} and all their images have been removed.` });
       setDetailOpen(false);
@@ -552,7 +552,7 @@ function BrowseArtistsContent() {
                         <p className="text-[14px] font-black flex items-center gap-1.5 text-slate-900">
                           <IndianRupee size={14} className="text-sky-600" />
                           {selectedArtist.price_min ? (
-                            `₹${Math.min(Number(selectedArtist.price_min), Number(selectedArtist.price_max || selectedArtist.price_min)).toLocaleString()} - ₹${Math.max(Number(selectedArtist.price_min), Number(selectedArtist.price_max || selectedArtist.price_min)).toLocaleString()}`
+                            `â‚¹${Math.min(Number(selectedArtist.price_min), Number(selectedArtist.price_max || selectedArtist.price_min)).toLocaleString()} - â‚¹${Math.max(Number(selectedArtist.price_min), Number(selectedArtist.price_max || selectedArtist.price_min)).toLocaleString()}`
                           ) : (selectedArtist.price_range || 'Contact')}
                         </p>
                       </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { Sidebar } from '@/components/dashboard/Sidebar';
 import { Loader2, Menu } from 'lucide-react';
 import Link from 'next/link';
@@ -36,7 +36,7 @@ export default function DashboardLayout({
           return;
         }
 
-        const { data: { session } } = await supabase.auth.getSession();
+        const { data: { session } } = await db.auth.getSession();
         if (session?.user) {
           setIsAuthenticated(true);
 
@@ -50,7 +50,7 @@ export default function DashboardLayout({
           if (isHardcodedSuper || isMetaSuper) {
             setUserRole('super_admin');
           } else {
-            const { data: profile } = await (supabase
+            const { data: profile } = await (db
               .from('profiles') as any)
               .select('role')
               .eq('id', session.user.id)
@@ -78,7 +78,7 @@ export default function DashboardLayout({
           error?.message?.includes('Refresh token') ||
           error?.name === 'AuthApiError'
         ) {
-          await supabase.auth.signOut();
+          await db.auth.signOut();
         }
         router.replace('/login');
       } finally {
@@ -87,7 +87,7 @@ export default function DashboardLayout({
     };
     checkAuth();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event: any, session: any) => {
+    const { data: { subscription } } = db.auth.onAuthStateChange((event: any, session: any) => {
         const isBypass = typeof window !== 'undefined' && 
           (localStorage.getItem('admin_bypass_session') === 'true' || 
            localStorage.getItem('sb-ecwaqfsjajeidhslybdi-auth-token')?.includes('fallback-token') ||

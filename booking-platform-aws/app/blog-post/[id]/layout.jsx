@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { supabasePublic } from '@/app/utils/supabasePublic';
+import { dbPublic } from '@/app/utils/dbPublic';
 import { defaultBlogs } from '../data';
 import { notFound, permanentRedirect } from 'next/navigation';
 
@@ -18,7 +18,7 @@ const getCachedBlogRedirect = cache(async (normalizedId) => {
     return LEGACY_BLOG_SLUG_REDIRECTS[normalizedId];
   }
   try {
-    const { data } = await supabasePublic
+    const { data } = await dbPublic
       .from('seo_blogs')
       .select('slug, seo_cities(slug)')
       .eq('slug', normalizedId)
@@ -39,12 +39,12 @@ const getCachedBlog = cache(async (normalizedId) => {
   if (staticBlog) return staticBlog;
 
   try {
-    const { data } = await supabasePublic.from('blogs').select('id, slug, title, subtitle, img, image_url, updated_at').eq('slug', normalizedId).single();
+    const { data } = await dbPublic.from('blogs').select('id, slug, title, subtitle, img, image_url, updated_at').eq('slug', normalizedId).single();
     if (data) return data;
 
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (uuidRegex.test(normalizedId)) {
-      const { data: dataById } = await supabasePublic.from('blogs').select('id, slug, title, subtitle, img, image_url, updated_at').eq('id', normalizedId).single();
+      const { data: dataById } = await dbPublic.from('blogs').select('id, slug, title, subtitle, img, image_url, updated_at').eq('id', normalizedId).single();
       if (dataById) return dataById;
     }
   } catch (err) {

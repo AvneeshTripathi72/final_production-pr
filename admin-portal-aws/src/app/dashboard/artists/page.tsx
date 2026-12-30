@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Plus, Loader2, Mic2, Star, Info, ChevronLeft, ChevronRight, Pencil, Eye, EyeOff, Trash2, Image as ImageIcon, Share2, PlayCircle, MapPin, Music, User, ChevronDown, Layers, Calendar, CalendarCheck, Download, ArrowLeft } from 'lucide-react';
 import { CreateArtistModal } from '@/components/artists/CreateArtistModal';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -38,10 +38,10 @@ export default function ArtistManagement() {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
+        const { data: { session } } = await db.auth.getSession();
         const user = (session as any)?.user;
         if (user) {
-          const { data } = await supabase.from('profiles').select('role, can_view_all_artists').eq('id', user.id).single();
+          const { data } = await db.from('profiles').select('role, can_view_all_artists').eq('id', user.id).single();
           const profileData = data as any;
           const isSuperAdmin = profileData?.role === 'super_admin' || user.email?.toLowerCase() === process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL?.toLowerCase();
           setCurrentUser({ id: user.id, canViewAll: !!(isSuperAdmin || profileData?.can_view_all_artists) });
@@ -100,7 +100,7 @@ export default function ArtistManagement() {
     if (showLoading) setLoading(true);
     try {
       const artistListColumns = 'id, artist_no, name, alias, public_alias, public_slug, public_code, slug, category, sub_category, city, state, contact_person, phone_no, email, price_range, price_min, price_max, original_price, exclusive_price, performing_language, languages, members_min, members_max, video_url, cloudflare_video_url, cover_image_url, bio, rating, successful_bookings, available_bookings, is_live, is_featured, is_trending, is_artist_of_month, created_by, created_at';
-      let query = (supabase
+      let query = (db
         .from('artists') as any)
         .select(`${artistListColumns}, artist_images!fk_artist_id(image_url)`, { count: 'exact' });
         
@@ -200,7 +200,7 @@ export default function ArtistManagement() {
       end.setHours(23, 59, 59, 999);
       
       const exportCols = 'artist_no, name, alias, category, contact_person, phone_no, email, city, state, price_range, price_min, price_max, performing_language, is_trending, is_artist_of_month, is_live, created_at';
-      let query = (supabase.from('artists') as any)
+      let query = (db.from('artists') as any)
         .select(exportCols)
         .gte('created_at', start.toISOString())
         .lte('created_at', end.toISOString())
@@ -252,7 +252,7 @@ export default function ArtistManagement() {
       endOfDay.setHours(23, 59, 59, 999);
 
       const exportCols = 'artist_no, name, alias, category, contact_person, phone_no, email, city, state, price_range, price_min, price_max, performing_language, is_trending, is_artist_of_month, is_live, created_at';
-      let query = (supabase.from('artists') as any)
+      let query = (db.from('artists') as any)
         .select(exportCols)
         .gte('created_at', today.toISOString())
         .lte('created_at', endOfDay.toISOString())
@@ -299,7 +299,7 @@ export default function ArtistManagement() {
   const handleExportAllData = async () => {
     try {
       const exportCols = 'artist_no, name, alias, category, contact_person, phone_no, email, city, state, price_range, price_min, price_max, performing_language, is_trending, is_artist_of_month, is_live, created_at';
-      let query = (supabase.from('artists') as any)
+      let query = (db.from('artists') as any)
         .select(exportCols)
         .order('created_at', { ascending: false })
         .limit(2000);
@@ -349,7 +349,7 @@ export default function ArtistManagement() {
       end.setHours(23, 59, 59, 999);
       
       const exportCols = 'artist_no, name, alias, category, contact_person, phone_no, email, city, state, price_range, price_min, price_max, performing_language, is_trending, is_artist_of_month, is_live, created_at';
-      let query = (supabase.from('artists') as any)
+      let query = (db.from('artists') as any)
         .select(exportCols)
         .gte('created_at', start.toISOString())
         .lte('created_at', end.toISOString())
@@ -418,8 +418,8 @@ export default function ArtistManagement() {
   const handleDelete = async (id: string, name: string) => {
     if (!await confirmAction('Admin Verification Required', `Are you sure you want to delete ${name}? This will also remove all their images.`, 'danger')) return;
     try {
-      await (supabase.from('artist_images') as any).delete().eq('artist_id', id);
-      const { error } = await (supabase.from('artists') as any).delete().eq('id', id);
+      await (db.from('artist_images') as any).delete().eq('artist_id', id);
+      const { error } = await (db.from('artists') as any).delete().eq('id', id);
       if (error) throw error;
       toast({ title: 'Deleted', description: `${name} has been removed from the registry.` });
       fetchArtists();
@@ -433,8 +433,8 @@ export default function ArtistManagement() {
     try {
       setLoading(true);
       const artistIds = artistsInBatch.map(a => a.id);
-      await (supabase.from('artist_images') as any).delete().in('artist_id', artistIds);
-      const { error } = await (supabase.from('artists') as any).delete().in('id', artistIds);
+      await (db.from('artist_images') as any).delete().in('artist_id', artistIds);
+      const { error } = await (db.from('artists') as any).delete().in('id', artistIds);
       if (error) throw error;
       toast({ title: 'Batch Deleted', description: `Successfully removed ${artistsInBatch.length} profiles.` });
       fetchArtists();
@@ -446,25 +446,25 @@ export default function ArtistManagement() {
   const handleToggleArtistOfMonth = async (artist: any) => {
     try {
       if (artist.is_artist_of_month) {
-        const { error } = await (supabase.from('artists') as any)
+        const { error } = await (db.from('artists') as any)
           .update({ is_artist_of_month: false })
           .eq('id', artist.id);
         if (error) throw error;
         toast({ title: 'Updated', description: `${artist.name} is no longer the Artist of the Month.` });
       } else {
-        const { data: currentAOMs } = await (supabase.from('artists') as any)
+        const { data: currentAOMs } = await (db.from('artists') as any)
           .select('id')
           .eq('is_artist_of_month', true);
         if (currentAOMs && currentAOMs.length > 0) {
           const idsToTurnOff = currentAOMs.map((a: any) => a.id).filter((id: string) => id !== artist.id);
           if (idsToTurnOff.length > 0) {
-            const { error: error1 } = await (supabase.from('artists') as any)
+            const { error: error1 } = await (db.from('artists') as any)
               .update({ is_artist_of_month: false })
               .in('id', idsToTurnOff);
             if (error1) throw error1;
           }
         }
-        const { error: error2 } = await (supabase.from('artists') as any)
+        const { error: error2 } = await (db.from('artists') as any)
           .update({ is_artist_of_month: true })
           .eq('id', artist.id);
         if (error2) throw error2;
@@ -623,7 +623,7 @@ export default function ArtistManagement() {
       <TableCell className="text-right">
         <div className="inline-flex flex-col items-end gap-1">
           <span className="text-[14px] font-black text-slate-900 bg-slate-100/60 px-3 py-1.5 rounded-xl border border-slate-200/50 whitespace-nowrap min-w-[80px] text-center">
-            {artist.price_range || (artist.price_min && artist.price_max ? `${artist.price_min}-${artist.price_max}` : <span className="text-slate-300 font-medium">—</span>)}
+            {artist.price_range || (artist.price_min && artist.price_max ? `${artist.price_min}-${artist.price_max}` : <span className="text-slate-300 font-medium">â€”</span>)}
           </span>
         </div>
       </TableCell>

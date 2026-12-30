@@ -1,4 +1,4 @@
-import { supabasePublic } from '@/app/utils/supabasePublic';
+import { dbPublic } from '@/app/utils/dbPublic';
 import { runSafeArtistQuery } from '@/app/utils/publicArtistQuery';
 import { getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 
@@ -55,7 +55,7 @@ async function resolveLegacyArtistByNameServer(client, spaceSearch) {
  * NEVER selects or returns PII columns (`name`, `stage_name`, `email`, `phone`, social handles).
  */
 export async function findArtistBySlugOrId(customSupabase, rawId) {
-  const client = customSupabase || supabasePublic;
+  const client = customSupabase || dbPublic;
   if (!rawId) return null;
 
   let decodedId = '';

@@ -1,4 +1,4 @@
-const dynamoChain = (table: string) => {
+﻿const dynamoChain = (table: string) => {
   const state: any = {
     table,
     action: 'select',
@@ -108,7 +108,7 @@ const dynamoChain = (table: string) => {
   return proxy;
 };
 
-export const supabaseAdmin = {
+export const db = {
   from: (table: string) => dynamoChain(table),
   rpc: () => Promise.resolve({ data: null, error: null }),
   auth: {
@@ -124,4 +124,5 @@ export const supabaseAdmin = {
   },
 };
 
-export const supabase = supabaseAdmin;
+
+

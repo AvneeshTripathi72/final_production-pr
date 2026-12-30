@@ -1,7 +1,7 @@
 "use client";
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { CalendarCheck, Search, Download, Loader2, ChevronLeft, ChevronRight, Info, MapPin, Phone, Mail, Calendar, User, Mic2, CheckCircle2, XCircle, AlertCircle, Eye, Trash2, Plus, SortAsc, SortDesc, Star, Trophy, ArrowLeft } from 'lucide-react';
@@ -57,7 +57,7 @@ export default function BookingsPage() {
   const fetchBookings = useCallback(async () => {
     setLoading(true);
     try {
-      let query = (supabase
+      let query = (db
         .from('bookings') as any)
         .select('id, created_at, artist_id, client_name, client_email, client_phone, event_type, event_date, venue, budget, notes, status, booking_source, source_form, reference_code, detected_location, payment_status, advance_amount, artists(id, name, alias, category, city, contact_person, phone_no, email, is_trending, is_artist_of_month, artist_images!fk_artist_id(image_url))')
         .neq('booking_source', 'wedding_invitation_service')
@@ -90,7 +90,7 @@ export default function BookingsPage() {
         toast({
           variant: 'destructive',
           title: 'Table Not Found',
-          description: 'The bookings table does not exist yet. Please create it in Supabase.',
+          description: 'The bookings table does not exist yet. Please create it in db.',
         });
       }
     } finally {
@@ -99,7 +99,7 @@ export default function BookingsPage() {
   }, [searchQuery, statusFilter]);
   const fetchStats = useCallback(async () => {
     try {
-      const { data } = await (supabase.from('bookings') as any)
+      const { data } = await (db.from('bookings') as any)
         .select('status')
         .neq('booking_source', 'wedding_invitation_service')
         .not('event_type', 'ilike', '%Wedding Invitation%')
@@ -177,7 +177,7 @@ export default function BookingsPage() {
 
   const handleUpdateStatus = async (id: string, newStatus: string) => {
     try {
-      const { error } = await (supabase
+      const { error } = await (db
         .from('bookings') as any)
         .update({ status: newStatus })
         .eq('id', id);
@@ -197,7 +197,7 @@ export default function BookingsPage() {
   const handleDeleteBooking = async (id: string) => {
     if (!await confirmAction('Admin Verification Required', 'Are you sure you want to delete this booking?', 'danger')) return;
     try {
-      const { error } = await (supabase.from('bookings') as any).delete().eq('id', id);
+      const { error } = await (db.from('bookings') as any).delete().eq('id', id);
       if (error) throw error;
       toast({ title: 'Deleted', description: 'Booking has been removed.' });
       setDetailOpen(false);
@@ -219,7 +219,7 @@ export default function BookingsPage() {
       const end = new Date(exportEndDate);
       end.setHours(23, 59, 59, 999);
       
-      let query = (supabase.from('bookings') as any)
+      let query = (db.from('bookings') as any)
         .select('*, artists(name, alias, category, city, contact_person, phone_no, email)')
         .gte('created_at', start.toISOString())
         .lte('created_at', end.toISOString())
@@ -270,7 +270,7 @@ export default function BookingsPage() {
       const endOfDay = new Date();
       endOfDay.setHours(23, 59, 59, 999);
 
-      let query = (supabase.from('bookings') as any)
+      let query = (db.from('bookings') as any)
         .select('*, artists(name, alias, category, city, contact_person, phone_no, email)')
         .gte('created_at', today.toISOString())
         .lte('created_at', endOfDay.toISOString())
@@ -317,7 +317,7 @@ export default function BookingsPage() {
 
   const handleExportAllData = async () => {
     try {
-      let query = (supabase.from('bookings') as any)
+      let query = (db.from('bookings') as any)
         .select('*, artists(name, alias, category, city, contact_person, phone_no, email)')
         .order('created_at', { ascending: false });
 
@@ -366,7 +366,7 @@ export default function BookingsPage() {
       const end = new Date(dateStr);
       end.setHours(23, 59, 59, 999);
       
-      let query = (supabase.from('bookings') as any)
+      let query = (db.from('bookings') as any)
         .select('*, artists(name, alias, category, city, contact_person, phone_no, email)')
         .gte('created_at', start.toISOString())
         .lte('created_at', end.toISOString())
@@ -632,7 +632,7 @@ export default function BookingsPage() {
 
                   <div className="hidden lg:flex flex-col items-end gap-1 px-4 border-l border-slate-100 min-w-[120px]">
                     <span className="text-[15px] font-black text-slate-900">
-                      {booking.budget ? `₹${Number(booking.budget).toLocaleString('en-IN')}` : '—'}
+                      {booking.budget ? `â‚¹${Number(booking.budget).toLocaleString('en-IN')}` : 'â€”'}
                     </span>
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                       {booking.event_type || 'Event'}
@@ -718,7 +718,7 @@ export default function BookingsPage() {
                   Booking <span className="bg-gradient-to-r from-sky-600 to-blue-600 bg-clip-text text-transparent">Details</span>
                 </DialogTitle>
                 <DialogDescription className="text-slate-500 text-sm font-medium">
-                  Booking #{selectedBooking.id?.slice(0, 8)} • Created {selectedBooking.created_at ? new Date(selectedBooking.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : 'N/A'}
+                  Booking #{selectedBooking.id?.slice(0, 8)} â€¢ Created {selectedBooking.created_at ? new Date(selectedBooking.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : 'N/A'}
                 </DialogDescription>
               </div>
 
@@ -737,7 +737,7 @@ export default function BookingsPage() {
                     )}
                     <div>
                       <p className="font-bold text-slate-900 text-lg">{selectedBooking.artists?.name || 'Unknown'}</p>
-                      <p className="text-sm text-sky-500 font-bold">@{selectedBooking.artists?.alias || 'n/a'} • {selectedBooking.artists?.category}</p>
+                      <p className="text-sm text-sky-500 font-bold">@{selectedBooking.artists?.alias || 'n/a'} â€¢ {selectedBooking.artists?.category}</p>
                       {selectedBooking.artists?.city && <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5"><MapPin size={11} /> {selectedBooking.artists.city}</p>}
                     </div>
                   </div>
@@ -810,7 +810,7 @@ export default function BookingsPage() {
                     <div>
                       <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Budget</p>
                       <p className="text-sm font-bold text-slate-900">
-                        {selectedBooking.budget ? `₹${Number(selectedBooking.budget).toLocaleString('en-IN')}` : 'N/A'}
+                        {selectedBooking.budget ? `â‚¹${Number(selectedBooking.budget).toLocaleString('en-IN')}` : 'N/A'}
                       </p>
                     </div>
                   </div>

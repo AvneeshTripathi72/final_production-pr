@@ -1,6 +1,6 @@
 import { cache } from 'react';
 import { permanentRedirect, redirect, notFound } from 'next/navigation';
-import { supabasePublic } from '@/app/utils/supabasePublic';
+import { dbPublic } from '@/app/utils/dbPublic';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import SEOArtistsGrid from '@/app/components/common/SEOArtistsGrid';
@@ -12,7 +12,7 @@ import '../../seo-pages.css';
 
 const getCachedSeoCity = cache(async (normalizedCitySlug) => {
   try {
-    const { data } = await supabasePublic
+    const { data } = await dbPublic
       .from('seo_cities')
       .select('id, name, slug, state, seo_title, meta_description, h1, content, is_active')
       .eq('slug', normalizedCitySlug)
@@ -176,7 +176,7 @@ export default async function CityLandingPage({ params }) {
   // 2. Fetch SEO Blogs & Fallback Top Artists for this city in parallel
   const [blogsResult, topArtists] = await Promise.all([
     city.id
-      ? supabasePublic
+      ? dbPublic
           .from('seo_blogs')
           .select('title, slug, created_at, featured_image_url')
           .eq('city_id', city.id)

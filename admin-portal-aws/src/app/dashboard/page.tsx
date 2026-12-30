@@ -41,7 +41,7 @@ import {
 import useEmblaCarousel from 'embla-carousel-react';
 import { CreateArtistModal } from '@/components/artists/CreateArtistModal';
 import { ManualBookingModal } from '@/components/bookings/ManualBookingModal';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { formatDistanceToNow } from 'date-fns';
@@ -115,7 +115,7 @@ export default function DashboardOverview() {
   const handleSendCloudWatchMail = async () => {
     setSendingCloudWatchMail(true);
     try {
-      const { data: sessionData } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+      const { data: sessionData } = await db.auth.getSession().catch(() => ({ data: { session: null } }));
       const recipientEmail = (sessionData as any)?.session?.user?.email || '';
       const res = await fetch('/api/admin/cloudwatch/send-email', {
         method: 'POST',
@@ -172,7 +172,7 @@ export default function DashboardOverview() {
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
-      const { data: { session }, error: authError } = await supabase.auth.getSession();
+      const { data: { session }, error: authError } = await db.auth.getSession();
       let user: any = (session as any)?.user || null;
 
       if (!user) {
@@ -212,7 +212,7 @@ export default function DashboardOverview() {
           currentUserRole = 'super_admin';
           canViewAll = true;
         } else {
-          const { data: profile } = await supabase.from('profiles').select('role, can_view_all_artists').eq('id', user.id).single();
+          const { data: profile } = await db.from('profiles').select('role, can_view_all_artists').eq('id', user.id).single();
           currentUserRole = (profile as any)?.role || 'admin';
           canViewAll = currentUserRole === 'super_admin' || !!(profile as any)?.can_view_all_artists;
         }
@@ -223,18 +223,18 @@ export default function DashboardOverview() {
       const shouldFilter = false;
 
       // Parallelize queries to eliminate sequential roundtrips
-      let countQuery = supabase.from('artists').select('id', { count: 'exact', head: true });
+      let countQuery = db.from('artists').select('id', { count: 'exact', head: true });
       if (shouldFilter) countQuery = countQuery.eq('created_by', currentUserId);
 
       const artistSummaryCols = 'id, artist_no, name, alias, public_alias, public_slug, category, sub_category, city, state, is_live, is_trending, is_artist_of_month, cover_image_url, created_at, artist_images!fk_artist_id(image_url)';
-      let recentQuery = supabase
+      let recentQuery = db
         .from('artists')
         .select(artistSummaryCols)
         .order('created_at', { ascending: true })
         .limit(20);
       if (shouldFilter) recentQuery = recentQuery.eq('created_by', currentUserId);
 
-      let aomQuery = supabase
+      let aomQuery = db
         .from('artists')
         .select(artistSummaryCols)
         .eq('is_artist_of_month', true)
@@ -242,7 +242,7 @@ export default function DashboardOverview() {
         .limit(5);
       if (shouldFilter) aomQuery = aomQuery.eq('created_by', currentUserId);
 
-      let popularQuery = supabase
+      let popularQuery = db
         .from('artists')
         .select(artistSummaryCols)
         .eq('is_trending', true)
@@ -261,13 +261,13 @@ export default function DashboardOverview() {
         analyticsResult
       ] = await Promise.all([
         countQuery,
-        supabase.from('bookings').select('id', { count: 'exact', head: true }).neq('booking_source', 'wedding_invitation_service').not('event_type', 'ilike', '%Wedding Invitation%'),
-        supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'admin'),
+        db.from('bookings').select('id', { count: 'exact', head: true }).neq('booking_source', 'wedding_invitation_service').not('event_type', 'ilike', '%Wedding Invitation%'),
+        db.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'admin'),
         recentQuery,
         aomQuery,
         popularQuery,
-        supabase.from('bookings').select('id, created_at, client_name, event_type, event_date, venue, status, budget, artists(name, category)').neq('booking_source', 'wedding_invitation_service').not('event_type', 'ilike', '%Wedding Invitation%').order('created_at', { ascending: false }).limit(5),
-        (supabase.from('analytics').select('created_at, ip_address, city').order('created_at', { ascending: false }).limit(300) as any).then((res: any) => res, () => ({ data: [] }))
+        db.from('bookings').select('id, created_at, client_name, event_type, event_date, venue, status, budget, artists(name, category)').neq('booking_source', 'wedding_invitation_service').not('event_type', 'ilike', '%Wedding Invitation%').order('created_at', { ascending: false }).limit(5),
+        (db.from('analytics').select('created_at, ip_address, city').order('created_at', { ascending: false }).limit(300) as any).then((res: any) => res, () => ({ data: [] }))
       ]);
 
       const analyticsRows = (analyticsResult as any)?.data || [];
@@ -343,7 +343,7 @@ export default function DashboardOverview() {
               isToday: dKey === todayKey,
               hits: dayMap[dKey].hits,
               unique: dayMap[dKey].uniqueIps.size,
-              topCity: sortedCities[0] ? sortedCities[0][0] : '—'
+              topCity: sortedCities[0] ? sortedCities[0][0] : 'â€”'
             };
           });
 
@@ -380,7 +380,7 @@ export default function DashboardOverview() {
     if (!currentUserData) return;
     setBrowseLoading(true);
     try {
-      let query = supabase
+      let query = db
         .from('artists')
         .select('*, artist_images!fk_artist_id(image_url)');
 
@@ -456,7 +456,7 @@ export default function DashboardOverview() {
     if (!await confirmAction('Admin Verification Required', `Are you sure you want to delete ${name}? This will also remove all their images from storage.`, 'danger')) return;
     try {
       // 1. Fetch all image URLs for this artist before deleting
-      const { data: images } = await (supabase
+      const { data: images } = await (db
         .from('artist_images') as any)
         .select('image_url')
         .eq('artist_id', id);
@@ -471,11 +471,11 @@ export default function DashboardOverview() {
         });
       }
 
-      // 3. Delete artist_images rows from Supabase
-      await (supabase.from('artist_images') as any).delete().eq('artist_id', id);
+      // 3. Delete artist_images rows from db
+      await (db.from('artist_images') as any).delete().eq('artist_id', id);
 
       // 4. Delete the artist record
-      const { error } = await (supabase.from('artists') as any).delete().eq('id', id);
+      const { error } = await (db.from('artists') as any).delete().eq('id', id);
       if (error) throw error;
 
       toast({ title: 'Deleted', description: `${name} and all their images have been removed.` });
@@ -957,7 +957,7 @@ export default function DashboardOverview() {
                   )}
                 </div>
                 <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                  EC2 t4g.micro ({cloudwatchData?.snapshot?.region || 'ap-southeast-2'}) · Live Alarms, CPU/RAM &amp; 50/hr Rate Guard (300/hr Allowlist)
+                  EC2 t4g.micro ({cloudwatchData?.snapshot?.region || 'ap-southeast-2'}) Â· Live Alarms, CPU/RAM &amp; 50/hr Rate Guard (300/hr Allowlist)
                 </p>
               </div>
             </div>
@@ -990,7 +990,7 @@ export default function DashboardOverview() {
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">CPU &amp; Credits</span>
               <div className="flex items-baseline gap-1.5 mt-1">
                 <span className="text-xl font-black text-slate-900">
-                  {cloudwatchData?.snapshot?.current?.cpuPct != null ? `${cloudwatchData.snapshot.current.cpuPct}%` : '—'}
+                  {cloudwatchData?.snapshot?.current?.cpuPct != null ? `${cloudwatchData.snapshot.current.cpuPct}%` : 'â€”'}
                 </span>
                 <span className="text-[11px] text-slate-400 font-semibold">
                   {cloudwatchData?.snapshot?.current?.cpuCredits != null ? `${cloudwatchData.snapshot.current.cpuCredits} cr` : ''}
@@ -1002,10 +1002,10 @@ export default function DashboardOverview() {
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">RAM &amp; Disk</span>
               <div className="flex items-baseline gap-1.5 mt-1">
                 <span className="text-xl font-black text-slate-900">
-                  {cloudwatchData?.snapshot?.current?.memPct != null ? `${cloudwatchData.snapshot.current.memPct}%` : '—'}
+                  {cloudwatchData?.snapshot?.current?.memPct != null ? `${cloudwatchData.snapshot.current.memPct}%` : 'â€”'}
                 </span>
                 <span className="text-[11px] text-slate-400 font-semibold">
-                  Disk {cloudwatchData?.snapshot?.resources?.disk?.usedPct ?? '—'}%
+                  Disk {cloudwatchData?.snapshot?.resources?.disk?.usedPct ?? 'â€”'}%
                 </span>
               </div>
             </Link>
@@ -1014,10 +1014,10 @@ export default function DashboardOverview() {
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">24h 429 / 5xx</span>
               <div className="flex items-baseline gap-1.5 mt-1">
                 <span className="text-xl font-black text-slate-900">
-                  {cloudwatchData?.snapshot?.traffic24h ? `${cloudwatchData.snapshot.traffic24h.s429}` : '—'}
+                  {cloudwatchData?.snapshot?.traffic24h ? `${cloudwatchData.snapshot.traffic24h.s429}` : 'â€”'}
                 </span>
                 <span className="text-[11px] text-slate-400 font-semibold">
-                  blocked · {cloudwatchData?.snapshot?.traffic24h?.s5xx ?? 0} 5xx
+                  blocked Â· {cloudwatchData?.snapshot?.traffic24h?.s5xx ?? 0} 5xx
                 </span>
               </div>
             </Link>
@@ -1026,10 +1026,10 @@ export default function DashboardOverview() {
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Origin Live</span>
               <div className="flex items-baseline gap-1.5 mt-1">
                 <span className="text-xl font-black text-slate-900">
-                  {cloudwatchData?.originProbe ? (cloudwatchData.originProbe.ok ? `${cloudwatchData.originProbe.latencyMs}ms` : 'Down') : '—'}
+                  {cloudwatchData?.originProbe ? (cloudwatchData.originProbe.ok ? `${cloudwatchData.originProbe.latencyMs}ms` : 'Down') : 'â€”'}
                 </span>
                 <span className="text-[11px] text-emerald-700 font-semibold">
-                  SSL {cloudwatchData?.snapshot?.current?.sslDaysLeft ?? '—'}d
+                  SSL {cloudwatchData?.snapshot?.current?.sslDaysLeft ?? 'â€”'}d
                 </span>
               </div>
             </Link>
@@ -1557,7 +1557,7 @@ export default function DashboardOverview() {
                         <p className="text-[15px] font-black flex items-center gap-1.5 text-slate-900">
                           <IndianRupee size={16} className="text-sky-600" />
                           {selectedArtist.price_min ? (
-                            `₹${Math.min(Number(selectedArtist.price_min), Number(selectedArtist.price_max || selectedArtist.price_min)).toLocaleString()} - ₹${Math.max(Number(selectedArtist.price_min), Number(selectedArtist.price_max || selectedArtist.price_min)).toLocaleString()}`
+                            `â‚¹${Math.min(Number(selectedArtist.price_min), Number(selectedArtist.price_max || selectedArtist.price_min)).toLocaleString()} - â‚¹${Math.max(Number(selectedArtist.price_min), Number(selectedArtist.price_max || selectedArtist.price_min)).toLocaleString()}`
                           ) : (selectedArtist.price_range || 'Contact')}
                         </p>
                       </div>

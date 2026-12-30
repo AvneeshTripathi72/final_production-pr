@@ -4,8 +4,9 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
+import dynamic from 'next/dynamic'
 import { motion, AnimatePresence } from 'framer-motion'
-import VideoModal from './VideoModal'
+const VideoModal = dynamic(() => import('./VideoModal'), { ssr: false })
 import TrustEmblems from './TrustEmblems'
 
 import { HERO_SPOTLIGHT_SLIDES } from '@/app/constants'
@@ -61,10 +62,11 @@ export default function HeroSection() {
   const hasMovedDrag = useRef(false)
   const [showHeroVideo, setShowHeroVideo] = useState(false)
 
-  useEffect(() => {
-    const timer = setTimeout(() => setShowHeroVideo(true), 2500)
-    return () => clearTimeout(timer)
-  }, [])
+  // Disabled auto-playing hero video on initial load to improve LCP and TBT
+  // useEffect(() => {
+  //   const timer = setTimeout(() => setShowHeroVideo(true), 2500)
+  //   return () => clearTimeout(timer)
+  // }, [])
 
   const handleMobileScroll = () => {
     if (isScrollingProgrammatically.current || !mobileCarouselRef.current) return

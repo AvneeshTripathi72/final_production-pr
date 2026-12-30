@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ShieldCheck, Loader2, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -27,7 +27,7 @@ export default function LoginPage() {
     localStorage.setItem('admin_bypass_session', 'true');
 
     try {
-      const { data } = await supabase.auth.signInWithPassword({
+      const { data } = await db.auth.signInWithPassword({
         email: superAdminEmail,
         password: superAdminPass,
       });
@@ -36,7 +36,7 @@ export default function LoginPage() {
         return;
       }
     } catch (e) {
-      console.warn('Supabase signInWithPassword threw:', e);
+      console.warn('db signInWithPassword threw:', e);
     }
 
     const fallbackPayload = JSON.stringify({
@@ -113,12 +113,12 @@ export default function LoginPage() {
       }
 
       try {
-        const { data: { session }, error } = await supabase.auth.getSession();
+        const { data: { session }, error } = await db.auth.getSession();
         if (error) {
           if (error.message?.includes('Refresh token is not valid')) {
             localStorage.removeItem('sb-lgtmmvztmelrmlzjppzx-auth-token');
           }
-          await supabase.auth.signOut().catch(() => {});
+          await db.auth.signOut().catch(() => {});
           setCheckingAuth(false);
           return;
         }
@@ -128,7 +128,7 @@ export default function LoginPage() {
         }
       } catch (err) {
         localStorage.removeItem('sb-lgtmmvztmelrmlzjppzx-auth-token');
-        await supabase.auth.signOut().catch(() => {});
+        await db.auth.signOut().catch(() => {});
       }
       setCheckingAuth(false);
     };

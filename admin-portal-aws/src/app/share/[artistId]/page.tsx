@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { Loader2, Mic2, Star, MapPin, Languages, Tag, Info, Share2, IndianRupee, PlayCircle, Users } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +13,7 @@ export default function ArtistSharePage() {
   useEffect(() => {
     async function fetchArtist() {
       try {
-        const { data, error } = await (supabase
+        const { data, error } = await (db
           .from('artists') as any)
           .select('*, artist_images!fk_artist_id(image_url)')
           .eq('id', artistId)
