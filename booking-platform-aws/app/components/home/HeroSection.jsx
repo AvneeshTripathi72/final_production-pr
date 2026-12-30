@@ -517,7 +517,7 @@ export default function HeroSection() {
                                   loop
                                   muted={isVideoMuted}
                                   playsInline
-                                  preload="auto"
+                                  preload="metadata"
                                   className="hp-poster-video-elem"
                                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                   onPlay={() => setIsVideoPlaying(true)}
@@ -693,8 +693,9 @@ export default function HeroSection() {
                               onClick={() => scrollToPoster(pIdx)}
                               aria-label={`Go to slide ${pIdx + 1}`}
                               style={{
-                                width: '14px',
-                                height: '6px',
+                                width: '24px',
+                                height: '24px',
+                                margin: '-9px -5px',
                                 padding: 0,
                                 border: 'none',
                                 background: 'transparent',

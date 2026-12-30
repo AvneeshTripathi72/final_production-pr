@@ -21,11 +21,16 @@ export default function BrandMark({ size = 'md', showTag = false, light = false,
       >
         <img
           src="/logo.webp"
-          alt="Magnevents" style={{
+          alt="Magnevents"
+          width={Math.round(markSize * 1.5)}
+          height={Math.round(markSize * 1.125)}
+          style={{
             objectFit: 'contain',
-            filter: 'invert(1) brightness(2)' 
+            filter: 'invert(1) brightness(2)',
+            width: '100%',
+            height: 'auto',
           }}
-         />
+        />
       </span>
       {!hideText && (
         <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>

@@ -153,8 +153,9 @@ function WhyChooseSection() {
               onClick={() => scrollToIndex(idx)}
               aria-label={`Go to card ${idx + 1}`}
               style={{
-                width: '16px',
-                height: '6px',
+                width: '24px',
+                height: '24px',
+                margin: '-9px -4px',
                 padding: 0,
                 border: 'none',
                 background: 'transparent',
