@@ -9,20 +9,56 @@ export const metadata = {
   },
 };
 
+const BG_HEARTS = [
+  { top: '12%', left: '8%', size: '26px', opacity: 0.22, rotate: '-14deg' },
+  { top: '20%', right: '10%', size: '32px', opacity: 0.18, rotate: '12deg' },
+  { top: '55%', left: '6%', size: '22px', opacity: 0.2, rotate: '-8deg' },
+  { top: '68%', right: '8%', size: '28px', opacity: 0.2, rotate: '16deg' },
+  { top: '82%', left: '16%', size: '18px', opacity: 0.22, rotate: '10deg' },
+  { top: '38%', right: '18%', size: '16px', opacity: 0.18, rotate: '-18deg' },
+];
+
 export default function CoupleOfferPage() {
   return (
     <main
       style={{
+        position: 'relative',
+        overflow: 'hidden',
         minHeight: '80vh',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
         padding: '56px 16px 72px',
-        background: 'linear-gradient(180deg, #FFF0F5 0%, #FFE4EE 45%, #FFFFFF 100%)',
+        backgroundColor: '#FFF5F8',
+        backgroundImage:
+          'radial-gradient(rgba(233, 30, 99, 0.18) 1.5px, transparent 1.5px), linear-gradient(180deg, #FFF0F5 0%, #FFE4EE 45%, #FFFFFF 100%)',
+        backgroundSize: '22px 22px, 100% 100%',
       }}
     >
-      <div style={{ textAlign: 'center', maxWidth: '540px', marginBottom: '24px' }}>
+      {BG_HEARTS.map((heart, idx) => (
+        <span
+          key={idx}
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            top: heart.top,
+            left: heart.left,
+            right: heart.right,
+            fontSize: heart.size,
+            color: '#E91E63',
+            opacity: heart.opacity,
+            transform: `rotate(${heart.rotate})`,
+            pointerEvents: 'none',
+            userSelect: 'none',
+            zIndex: 0,
+          }}
+        >
+          ♥
+        </span>
+      ))}
+
+      <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', maxWidth: '540px', marginBottom: '24px' }}>
         <div
           style={{
             display: 'inline-flex',
@@ -60,7 +96,9 @@ export default function CoupleOfferPage() {
         </p>
       </div>
 
-      <CoupleOfferForm />
+      <div style={{ position: 'relative', zIndex: 1, width: '100%' }}>
+        <CoupleOfferForm />
+      </div>
     </main>
   );
 }
