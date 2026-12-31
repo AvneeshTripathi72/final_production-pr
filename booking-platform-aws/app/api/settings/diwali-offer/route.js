@@ -14,15 +14,15 @@ const MEMORY_TTL_MS = 30 * 60 * 1000;
 
 const DEFAULT_SETTINGS = {
   isVisible: true,
-  leftText: "🎉 1st Jan, Jan & Feb Special: 30%–70% OFF + Extra 20% OFF Couple Bookings!",
+  leftText: "🎉 1st Jan, Jan & Feb Special: 30%–70% OFF + Extra 20% OFF Couple Bookings & 1 Free Dedicated Song!",
   rightText: "Use Code: NEWYEAR27 →",
   couponCode: "NEWYEAR27",
   discountPercent: 20,
   minBookingValue: 10000,
   campaignName: "1st Jan, Jan & Feb + Couple Booking Offer",
   formHeading: "1st Jan, Jan & Feb + Couple Booking Offer 🎉💕",
-  supportingMessage: "Lock Your New Year, Jan–Feb Wedding or Couple Event Date at Best Price!",
-  offerHighlight: "Enjoy 30%–70% savings plus an extra 20% OFF on couple bookings (code COUPLE20).",
+  supportingMessage: "Lock Your New Year, Jan–Feb Wedding or Couple Date & Get 1 Complimentary Song Dedicated Just for You!",
+  offerHighlight: "Enjoy 30%–70% savings, extra 20% OFF couple bookings (code COUPLE20), plus 1 complimentary dedicated song for the couple.",
   ctaText: "UNLOCK MY OFFER & LOCK DATE",
   startDate: "2026-12-31",
   expiryDate: "2027-02-28"
@@ -49,7 +49,7 @@ export async function GET() {
       parsedConfig.rightText = 'Use Code: NEWYEAR27 →';
     }
     if (parsedConfig.leftText && (parsedConfig.leftText.includes('Diwali') || parsedConfig.leftText.includes('Christmas') || parsedConfig.leftText.includes('First Booking'))) {
-      parsedConfig.leftText = '🎉 1st Jan, Jan & Feb Special: 30%–70% OFF + Extra 20% OFF Couple Bookings!';
+      parsedConfig.leftText = '🎉 1st Jan, Jan & Feb Special: 30%–70% OFF + Extra 20% OFF Couple Bookings & 1 Free Dedicated Song!';
     }
 
     const resultPayload = {

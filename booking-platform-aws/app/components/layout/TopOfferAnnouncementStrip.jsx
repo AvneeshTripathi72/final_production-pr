@@ -167,10 +167,10 @@ export default function TopOfferAnnouncementStrip() {
         <div className="top-offer-left">
           <span className="gift-icon">🎉</span>
           <span className="top-offer-desktop-msg">
-            1st Jan, Jan &amp; Feb Special: <span className="highlight-gold">30%–70% OFF</span> + Extra <span className="highlight-gold">20% OFF Couple Bookings</span>!
+            1st Jan, Jan &amp; Feb Special: <span className="highlight-gold">30%–70% OFF</span> + <span className="highlight-gold">Extra 20% OFF Couple Bookings &amp; 1 Free Dedicated Song</span>!
           </span>
           <span className="top-offer-mobile-msg">
-            1st Jan–Feb &amp; Couples: <span className="highlight-gold">Extra 20% OFF</span>
+            1st Jan–Feb Couples: <span className="highlight-gold">Extra 20% OFF + 1 Free Song</span>
           </span>
         </div>
 

@@ -50,7 +50,7 @@ export async function POST(req) {
         discountPercent: 20,
         minBookingValue: 10000,
         campaign: 'Couple Booking Special',
-        description: 'Extra 20% OFF on couple bookings (weddings, proposals, anniversaries & Valentine season).'
+        description: 'Extra 20% OFF + 1 complimentary dedicated song performed exclusively for the couple (weddings, proposals, anniversaries & Valentine season).'
       },
       'XMAS15': {
         code: 'XMAS15',
