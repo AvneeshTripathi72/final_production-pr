@@ -201,12 +201,14 @@ export default function CoupleOfferForm({
 
       <div style={{ marginBottom: '14px' }}>
         <label htmlFor="couple-offer-date" style={labelStyle}>
-          Event Date *
+          February Event Date *
         </label>
         <div style={inputWrapStyle}>
           <input
             id="couple-offer-date"
             type="date"
+            min="2027-02-01"
+            max="2027-02-28"
             required
             value={eventDate}
             onChange={(e) => setEventDate(e.target.value)}
