@@ -981,7 +981,7 @@ export default function SEOLandingHero({
                     lineHeight: 1.35,
                   }}
                 >
-                  🎉 1st Jan–Feb &amp; Couples: <span style={{ color: '#FDE08D' }}>Extra 20% OFF + 1 Free Song</span> • Code: <span style={{ color: '#FDE08D' }}>COUPLE20</span>
+                  💕 Feb Special Couple Offer: <span style={{ color: '#FDE08D' }}>Extra 20% OFF + 1 Free Song</span> • Code: <span style={{ color: '#FDE08D' }}>COUPLE20</span>
                 </div>
                 <div className="hero-tok99-top-row">
                   <div className="hero-tok99-price-box">
