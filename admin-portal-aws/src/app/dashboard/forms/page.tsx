@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useConfirm } from '@/components/ui/ConfirmProvider';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Trash2, Link as LinkIcon, Send, ArrowRight, Loader2, FileText, ClipboardList } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -27,7 +27,7 @@ export default function FormsPage() {
   const fetchForms = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from('custom_forms')
         .select(`
           *,
@@ -52,7 +52,7 @@ export default function FormsPage() {
   const handleDelete = async (id: string) => {
     if (!await confirmAction('Admin Verification Required', 'Are you sure you want to delete this form? All associated fields and responses will also be deleted.', 'danger')) return;
     try {
-      const { error } = await supabase.from('custom_forms').delete().eq('id', id);
+      const { error } = await db.from('custom_forms').delete().eq('id', id);
       if (error) throw error;
       toast({ title: 'Success', description: 'Form deleted successfully' });
       fetchForms();

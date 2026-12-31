@@ -12,7 +12,7 @@ const noopChain = () => {
   return proxy;
 };
 
-export const supabasePublic = {
+export const dbPublic = {
   from: () => noopChain(),
   rpc: () => Promise.resolve({ data: null, error: null }),
 };

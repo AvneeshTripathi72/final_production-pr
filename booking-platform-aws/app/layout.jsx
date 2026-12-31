@@ -7,19 +7,10 @@ import { Inter, Playfair_Display } from 'next/font/google';
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap', adjustFontFallback: true });
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-display', display: 'swap', adjustFontFallback: true });
 
-import dynamic from 'next/dynamic'
 import Script from 'next/script'
 import { Providers } from '@/app/layouts/Providers';
 import { AppShellWrapper } from '@/app/layouts/AppShellWrapper';
-
-const ContactModal = dynamic(() => import('@/app/components/common/ContactModal'), { ssr: false })
-const RegisterModal = dynamic(() => import('@/app/components/common/RegisterModal'), { ssr: false })
-const GoogleAdsOfferInstantForm = dynamic(() => import('@/app/components/campaign/GoogleAdsOfferInstantForm'), { ssr: false })
-const DiwaliOfferBookingForm = dynamic(() => import('@/app/components/campaign/DiwaliOfferBookingForm'), { ssr: false })
-const FloatingWhatsApp = dynamic(() => import('@/app/components/common/FloatingWhatsApp'), { ssr: false })
-const AIAssistantModal = dynamic(() => import('@/app/components/common/AIAssistantModal'), { ssr: false })
-const Tracker = dynamic(() => import('@/app/components/common/Tracker'), { ssr: false })
-const InspectGuard = dynamic(() => import('@/app/components/common/InspectGuard'), { ssr: false })
+import DeferredLayoutWidgets from '@/app/components/common/DeferredLayoutWidgets';
 export const viewport = {
   themeColor: '#0a0a0a',
   width: 'device-width',
@@ -361,14 +352,7 @@ export default function RootLayout({ children }) {
           <AppShellWrapper>
             <main>{children}</main>
           </AppShellWrapper>
-          <ContactModal />
-          <RegisterModal />
-          <GoogleAdsOfferInstantForm />
-          <DiwaliOfferBookingForm />
-          <FloatingWhatsApp />
-          <AIAssistantModal />
-          <Tracker />
-          <InspectGuard />
+          <DeferredLayoutWidgets />
         </Providers>
       </body>
     </html>

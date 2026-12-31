@@ -1,5 +1,5 @@
-import { NextResponse } from 'next/server';
-import { supabase } from '@database/connection/supabase-admin';
+﻿import { NextResponse } from 'next/server';
+import { db } from '@database/connection/db-client';
 
 const blogTopics = [
   "Best Singers in {city} for Weddings",
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'cityId is required' }, { status: 400 });
     }
 
-    const { data: city, error: cityError } = await (supabase.from('seo_cities') as any)
+    const { data: city, error: cityError } = await (db.from('seo_cities') as any)
       .select('*')
       .eq('id', cityId)
       .single();
@@ -69,7 +69,7 @@ export async function POST(request: Request) {
       };
     });
 
-    const { error: insertError } = await (supabase.from('seo_blogs') as any).upsert(generatedBlogs, { onConflict: 'city_id, slug' });
+    const { error: insertError } = await (db.from('seo_blogs') as any).upsert(generatedBlogs, { onConflict: 'city_id, slug' });
 
     if (insertError) {
       console.error(insertError);

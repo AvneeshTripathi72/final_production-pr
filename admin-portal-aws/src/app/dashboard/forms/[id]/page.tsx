@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useConfirm } from '@/components/ui/ConfirmProvider';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft, Loader2, Calendar, Mail, FileText, ClipboardList, Trash2, Download } from 'lucide-react';
 import { useRouter, useParams } from 'next/navigation';
@@ -22,21 +22,21 @@ export default function FormResponsesPage() {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const { data: formData, error: formError } = await supabase
+        const { data: formData, error: formError } = await db
           .from('custom_forms')
           .select('*')
           .eq('id', id)
           .single();
         if (formError) throw formError;
         setForm(formData);
-        const { data: fieldsData, error: fieldsError } = await supabase
+        const { data: fieldsData, error: fieldsError } = await db
           .from('custom_form_fields')
           .select('*')
           .eq('form_id', id)
           .order('order_index', { ascending: true });
         if (fieldsError) throw fieldsError;
         setFields(fieldsData || []);
-        const { data: responsesData, error: responsesError } = await supabase
+        const { data: responsesData, error: responsesError } = await db
           .from('custom_form_responses')
           .select('*')
           .eq('form_id', id)
@@ -58,7 +58,7 @@ export default function FormResponsesPage() {
   const handleDeleteResponse = async (responseId: string) => {
     if (!await confirmAction('Admin Verification Required', 'Are you sure you want to delete this response?', 'danger')) return;
     try {
-      const { error } = await supabase.from('custom_form_responses').delete().eq('id', responseId);
+      const { error } = await db.from('custom_form_responses').delete().eq('id', responseId);
       if (error) throw error;
       setResponses(responses.filter(r => r.id !== responseId));
       toast({ title: 'Success', description: 'Response deleted successfully.' });

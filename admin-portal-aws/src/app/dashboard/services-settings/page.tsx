@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from 'react';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,7 +26,7 @@ export default function ServicesSettingsPage() {
 
   const fetchSettings = async () => {
     try {
-      const { data, error } = await (supabase.from('service_page_settings') as any)
+      const { data, error } = await (db.from('service_page_settings') as any)
         .select('*')
         .limit(1)
         .single();
@@ -45,7 +45,7 @@ export default function ServicesSettingsPage() {
     setSaving(true);
     try {
       if (settings.id) {
-        const { error } = await (supabase.from('service_page_settings') as any)
+        const { error } = await (db.from('service_page_settings') as any)
           .update({
             hero_title: settings.hero_title,
             hero_subtitle: settings.hero_subtitle,
@@ -55,7 +55,7 @@ export default function ServicesSettingsPage() {
           .eq('id', settings.id);
         if (error) throw error;
       } else {
-        const { data, error } = await (supabase.from('service_page_settings') as any)
+        const { data, error } = await (db.from('service_page_settings') as any)
           .insert([settings])
           .select();
         if (error) throw error;

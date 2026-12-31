@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { Plus, Trash2, Save, CheckCircle2, ArrowLeft, Loader2, GripHorizontal, FileText, Calendar, Mail, Image as ImageIcon, Sparkles } from 'lucide-react';
@@ -156,7 +156,7 @@ export default function CreateFormPage() {
 
     setSaving(true);
     try {
-      const { data: userData } = (await (supabase.auth as any).getUser?.()) || { data: { user: null } };
+      const { data: userData } = (await (db.auth as any).getUser?.()) || { data: { user: null } };
       const userId = userData?.user?.id;
 
       const design_config = {
@@ -165,7 +165,7 @@ export default function CreateFormPage() {
         accentColor
       };
 
-      const { data: formData, error: formError } = await supabase
+      const { data: formData, error: formError } = await db
         .from('custom_forms')
         .insert([{ 
           title, 
@@ -190,7 +190,7 @@ export default function CreateFormPage() {
         order_index: i
       }));
 
-      const { error: fieldsError } = await supabase
+      const { error: fieldsError } = await db
         .from('custom_form_fields')
         .insert(dbFields);
 

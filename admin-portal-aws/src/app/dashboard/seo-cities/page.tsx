@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
 import { useState, useEffect, useCallback } from 'react';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Plus, Loader2, Globe, Trash2, CheckCircle2, XCircle } from 'lucide-react';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 
@@ -17,7 +17,7 @@ export default function SeoCities() {
   const fetchCities = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await (supabase.from('seo_cities') as any).select('*').order('name');
+      const { data, error } = await (db.from('seo_cities') as any).select('*').order('name');
       if (error) {
         if (error.code === '42P01') {
           console.warn('Table seo_cities does not exist yet.');
@@ -43,7 +43,7 @@ export default function SeoCities() {
     if (!newCityName.trim()) return;
     try {
       const slug = newCityName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-      const { error } = await (supabase.from('seo_cities') as any).insert([{
+      const { error } = await (db.from('seo_cities') as any).insert([{
         name: newCityName,
         slug,
         is_active: true
@@ -60,7 +60,7 @@ export default function SeoCities() {
 
   const toggleStatus = async (id: string, current: boolean) => {
     try {
-      await (supabase.from('seo_cities') as any).update({ is_active: !current }).eq('id', id);
+      await (db.from('seo_cities') as any).update({ is_active: !current }).eq('id', id);
       fetchCities();
     } catch (err: any) {
       toast({ variant: 'destructive', title: 'Error', description: err.message });
@@ -70,7 +70,7 @@ export default function SeoCities() {
   const handleDelete = async (id: string) => {
     if (!await confirmAction('Admin Verification Required', 'Delete this city and all its blogs?', 'danger')) return;
     try {
-      await (supabase.from('seo_cities') as any).delete().eq('id', id);
+      await (db.from('seo_cities') as any).delete().eq('id', id);
       toast({ title: 'Deleted', description: 'City removed.' });
       fetchCities();
     } catch (error: any) {

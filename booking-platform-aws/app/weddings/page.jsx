@@ -1,7 +1,7 @@
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from 'next/font/google';
 import WeddingsExperience from '@/app/components/weddings/WeddingsExperience';
 import { getTopArtistsForSEO } from '@/app/utils/fetchTopArtists';
-import { supabasePublic } from '@/app/utils/supabasePublic';
+import { dbPublic } from '@/app/utils/dbPublic';
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
@@ -73,7 +73,7 @@ const FALLBACK_WEDDING_REELS = [
 export default async function WeddingsPage() {
   const [artistsRes, videosRes] = await Promise.allSettled([
     getTopArtistsForSEO({ category: 'All', limit: 18 }),
-    supabasePublic
+    dbPublic
       .from('service_videos')
       .select('id, topic, category, artistName, video_url')
       .order('created_at', { ascending: false })

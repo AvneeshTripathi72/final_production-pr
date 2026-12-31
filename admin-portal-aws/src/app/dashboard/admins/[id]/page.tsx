@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import {
@@ -50,9 +50,9 @@ export default function AdminProfileDashboard() {
     const fetchAdminProfile = async () => {
       try {
         const [profileRes, artistsRes, allArtistsRes] = await Promise.all([
-          (supabase.from('profiles') as any).select('id, email, full_name, role, can_view_all_artists, created_at').eq('id', id).single(),
-          (supabase.from('artists') as any).select('id, artist_no, name, alias, category, city, state, phone_no, is_live, created_at, artist_images(image_url)').eq('created_by', id).order('created_at', { ascending: false }).limit(200),
-          (supabase.from('artists') as any).select('phone_no').limit(1000)
+          (db.from('profiles') as any).select('id, email, full_name, role, can_view_all_artists, created_at').eq('id', id).single(),
+          (db.from('artists') as any).select('id, artist_no, name, alias, category, city, state, phone_no, is_live, created_at, artist_images(image_url)').eq('created_by', id).order('created_at', { ascending: false }).limit(200),
+          (db.from('artists') as any).select('phone_no').limit(1000)
         ]);
 
         if (profileRes.error) throw profileRes.error;
@@ -80,7 +80,7 @@ export default function AdminProfileDashboard() {
         
         let pendingDuplicates: any[] = [];
         if (adminData?.email) {
-          const dupRes = await supabase.from('duplicate_approvals').select('id, field_value, draft_data, status, created_at').eq('requested_by', adminData.email).limit(100);
+          const dupRes = await db.from('duplicate_approvals').select('id, field_value, draft_data, status, created_at').eq('requested_by', adminData.email).limit(100);
           if (dupRes.data) pendingDuplicates = dupRes.data;
         }
 

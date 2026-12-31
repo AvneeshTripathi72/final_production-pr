@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Plus, Loader2, Grid2X2, Pencil, Trash2, ExternalLink } from 'lucide-react';
 import { CreateCategoryModal } from '@/components/categories/CreateCategoryModal';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 
 export default function CategoryManagement() {
@@ -20,7 +20,7 @@ export default function CategoryManagement() {
   const fetchCategories = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await (supabase.from('artist_categories') as any)
+      const { data, error } = await (db.from('artist_categories') as any)
         .select('*')
         .order('label', { ascending: true });
 
@@ -40,7 +40,7 @@ export default function CategoryManagement() {
   const handleDelete = async (id: string, label: string) => {
     if (!await confirmAction('Admin Verification Required', `Are you sure you want to delete the "${label}" category?`, 'danger')) return;
     try {
-      const { error } = await (supabase.from('artist_categories') as any).delete().eq('id', id);
+      const { error } = await (db.from('artist_categories') as any).delete().eq('id', id);
       if (error) throw error;
       toast({ title: 'Deleted', description: `${label} has been removed.` });
       fetchCategories();
@@ -141,7 +141,7 @@ export default function CategoryManagement() {
                       {cat.options}
                     </TableCell>
                     <TableCell className="text-[13px] font-black text-rose-500">
-                      ₹{cat.starting_price}
+                      â‚¹{cat.starting_price}
                     </TableCell>
                     <TableCell className="pr-8">
                       <div className="flex items-center justify-center gap-2">

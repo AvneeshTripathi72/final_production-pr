@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2 } from "lucide-react";
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from "@/hooks/use-toast";
 
 interface PricingModalProps {
@@ -78,13 +78,13 @@ export function CreatePricingModal({ open, onOpenChange, onSuccess, initialData,
 
     try {
       if (initialData?.id) {
-        const { error } = await (supabase.from('pricing_plans') as any)
+        const { error } = await (db.from('pricing_plans') as any)
           .update(payload)
           .eq('id', initialData.id);
         if (error) throw error;
         toast({ title: pendingApproval ? "Submitted" : "Updated", description: pendingApproval ? "Changes sent for approval." : "Pricing plan updated." });
       } else {
-        const { error } = await (supabase.from('pricing_plans') as any)
+        const { error } = await (db.from('pricing_plans') as any)
           .insert([payload]);
         if (error) throw error;
         toast({ title: pendingApproval ? "Submitted" : "Created", description: pendingApproval ? "Sent for super admin approval." : "New pricing plan added." });
@@ -97,7 +97,7 @@ export function CreatePricingModal({ open, onOpenChange, onSuccess, initialData,
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               title: `Pricing Plan Approval: ${payload.name}`,
-              description: `Editor submitted pricing plan "${payload.name}" for approval. Price: ₹${payload.price}`,
+              description: `Editor submitted pricing plan "${payload.name}" for approval. Price: â‚¹${payload.price}`,
               submittedBy: 'Editor', 
               approvalLink: `${window.location.origin}/dashboard/team-requests`
             })
@@ -149,7 +149,7 @@ export function CreatePricingModal({ open, onOpenChange, onSuccess, initialData,
                     value={formData.price}
                     onChange={e => setFormData({ ...formData, price: e.target.value })}
                   />
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₹</span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">â‚¹</span>
                 </div>
               </div>
             </div>
@@ -163,7 +163,7 @@ export function CreatePricingModal({ open, onOpenChange, onSuccess, initialData,
                   value={formData.originalPrice}
                   onChange={e => setFormData({ ...formData, originalPrice: e.target.value })}
                 />
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₹</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">â‚¹</span>
               </div>
             </div>
 

@@ -14,7 +14,7 @@ import {
   ShieldAlert,
   Edit3,
 } from 'lucide-react';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -36,7 +36,7 @@ export default function AdminManagement() {
   useEffect(() => {
     const getAuthUser = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
+        const { data: { session } } = await db.auth.getSession();
         const user = (session as any)?.user;
 
         if (user) {
@@ -49,7 +49,7 @@ export default function AdminManagement() {
             return;
           }
 
-          const { data: profile } = await supabase
+          const { data: profile } = await db
             .from('profiles')
             .select('role')
             .eq('id', user.id)
@@ -70,7 +70,7 @@ export default function AdminManagement() {
   const fetchAdmins = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from('profiles')
         .select('id, email, full_name, role, can_view_all_artists, created_at')
         .order('created_at', { ascending: false })
@@ -102,7 +102,7 @@ export default function AdminManagement() {
       const newValue = !currentValue;
       setAdmins(prev => prev.map(a => a.id === id ? { ...a, can_view_all_artists: newValue } : a));
       
-      const { error } = await (supabase.from('profiles') as any)
+      const { error } = await (db.from('profiles') as any)
         .update({ can_view_all_artists: newValue })
         .eq('id', id);
         
@@ -282,7 +282,7 @@ export default function AdminManagement() {
                           </button>
                         </TableCell>
                         <TableCell className="text-[13px] font-bold text-slate-500 font-display">
-                          {admin.created_at ? format(new Date(admin.created_at), 'MMM dd, yyyy') : '—'}
+                          {admin.created_at ? format(new Date(admin.created_at), 'MMM dd, yyyy') : 'â€”'}
                         </TableCell>
                         <TableCell className="pr-8 text-center" onClick={(e) => e.stopPropagation()}>
                           <div className="flex items-center justify-center gap-2">

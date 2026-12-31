@@ -2,7 +2,7 @@
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import {
   executeAdminArtistWriteWithSlugRetry,
   generateUniqueArtistIdentityInDb,
@@ -80,7 +80,7 @@ function ArtistRequestsContent() {
   const fetchRequests = useCallback(async (showLoading = true) => {
     if (showLoading) setLoading(true);
     try {
-      let query = (supabase
+      let query = (db
         .from('bookings') as any)
         .select('id, created_at, artist_id, client_name, client_email, client_phone, event_type, event_date, venue, budget, notes, status, booking_source, source_form, artists(id, name, alias, category, city, price_min, price_max, is_trending, is_artist_of_month, artist_images!fk_artist_id(image_url))')
         .eq('booking_source', 'client')
@@ -186,14 +186,14 @@ function ArtistRequestsContent() {
       if (internalNotes.trim()) {
         finalNotes = finalNotes ? `${finalNotes}\n\n[Admin Verification Notes]:\n${internalNotes.trim()}` : `[Admin Verification Notes]:\n${internalNotes.trim()}`;
       }
-      const { error } = await (supabase
+      const { error } = await (db
         .from('bookings') as any)
         .update({ status: newStatus, notes: finalNotes })
         .eq('id', id);
       if (error) throw error;
       if (newStatus === 'confirmed' || newStatus === 'completed') {
         if (selectedRequest && selectedRequest.event_type === 'Artist Registration' && newStatus === 'confirmed') {
-           toast({ title: '✅ Approved!', description: 'Artist has been approved! The approval email has been sent.' });
+           toast({ title: 'âœ… Approved!', description: 'Artist has been approved! The approval email has been sent.' });
            setSelectedRequest({ ...selectedRequest, status: 'confirmed' });
            if (statusFilter !== 'confirmed') {
              setRequests(prev => prev.filter(r => r.id !== id));
@@ -201,7 +201,7 @@ function ArtistRequestsContent() {
              setRequests(prev => prev.map(r => r.id === id ? { ...r, status: newStatus } : r));
            }
         } else {
-           toast({ title: '✅ Confirmed!', description: 'Request acknowledged and moved to Bookings.' });
+           toast({ title: 'âœ… Confirmed!', description: 'Request acknowledged and moved to Bookings.' });
            setDetailOpen(false);
            setSelectedRequest(null);
            setInternalNotes('');
@@ -227,12 +227,12 @@ function ArtistRequestsContent() {
       const catMatch = notes.match(/Category:\s*([^\n]+)/);
       if (catMatch) category = catMatch[1].trim();
 
-      const reqIdentity = await generateUniqueArtistIdentityInDb(supabase, {
+      const reqIdentity = await generateUniqueArtistIdentityInDb(db, {
         fullName: request.client_name,
       });
 
       const { error: artistError } = await executeAdminArtistWriteWithSlugRetry(
-        supabase,
+        db,
         { fullName: request.client_name },
         {
           name: request.client_name,
@@ -248,13 +248,13 @@ function ArtistRequestsContent() {
           city: request.venue !== 'TBD' ? request.venue : null,
           is_live: false,
         },
-        async (payloadToInsert) => (supabase.from('artists') as any).insert([payloadToInsert])
+        async (payloadToInsert) => (db.from('artists') as any).insert([payloadToInsert])
       );
       if (artistError) throw artistError;
-      const { error: updateError } = await (supabase.from('bookings') as any).update({ status: 'completed' }).eq('id', request.id);
+      const { error: updateError } = await (db.from('bookings') as any).update({ status: 'completed' }).eq('id', request.id);
       if (updateError) throw updateError;
 
-      toast({ title: '✅ Artist Added!', description: 'Artist successfully added to your Artists database.' });
+      toast({ title: 'âœ… Artist Added!', description: 'Artist successfully added to your Artists database.' });
       
       setDetailOpen(false);
       setSelectedRequest(null);
@@ -314,7 +314,7 @@ function ArtistRequestsContent() {
   const handleDelete = async (id: string) => {
     if (!await confirmAction('Admin Verification Required', 'Are you sure you want to delete this request?', 'danger')) return;
     try {
-      const { error } = await (supabase.from('bookings') as any).delete().eq('id', id);
+      const { error } = await (db.from('bookings') as any).delete().eq('id', id);
       if (error) throw error;
       toast({ title: 'Deleted', description: 'Request has been removed.' });
       setDetailOpen(false);
@@ -335,7 +335,7 @@ function ArtistRequestsContent() {
       start.setHours(0, 0, 0, 0);
       const end = new Date(exportEndDate);
       end.setHours(23, 59, 59, 999);
-      let query = (supabase.from('bookings') as any)
+      let query = (db.from('bookings') as any)
         .select('*, artists(name, category)')
         .eq('booking_source', 'client')
         .eq('event_type', 'Artist Registration')
@@ -384,7 +384,7 @@ function ArtistRequestsContent() {
       const tomorrow = new Date(today);
       tomorrow.setDate(tomorrow.getDate() + 1);
       
-      let query = (supabase.from('bookings') as any)
+      let query = (db.from('bookings') as any)
         .select('*, artists(name, category)')
         .eq('booking_source', 'client')
         .eq('event_type', 'Artist Registration')
@@ -430,7 +430,7 @@ function ArtistRequestsContent() {
   };
   const handleExportAllData = async () => {
     try {
-      let query = (supabase.from('bookings') as any)
+      let query = (db.from('bookings') as any)
         .select('*, artists(name, category)')
         .eq('booking_source', 'client')
         .eq('event_type', 'Artist Registration')
@@ -478,7 +478,7 @@ function ArtistRequestsContent() {
       start.setHours(0, 0, 0, 0);
       const end = new Date(dateStr);
       end.setHours(23, 59, 59, 999);
-      let query = (supabase.from('bookings') as any)
+      let query = (db.from('bookings') as any)
         .select('*, artists(name, category)')
         .eq('booking_source', 'client')
         .eq('event_type', 'Artist Registration')
@@ -717,7 +717,7 @@ function ArtistRequestsContent() {
           <div className="flex flex-col sm:flex-row items-center justify-between px-6 py-4 border-t border-slate-200/80 bg-slate-50/90 gap-4 rounded-b-xl">
             <div className="flex items-center gap-3 text-xs font-medium text-slate-600 flex-wrap">
               <span>
-                Showing <strong className="font-bold text-slate-900">{requests.length === 0 ? 0 : (currentPage - 1) * (itemsPerPage === -1 ? requests.length : itemsPerPage) + 1}</strong>–<strong className="font-bold text-slate-900">{Math.min(currentPage * (itemsPerPage === -1 ? requests.length : itemsPerPage), requests.length)}</strong> of <strong className="font-bold text-slate-900">{requests.length}</strong> artist requests
+                Showing <strong className="font-bold text-slate-900">{requests.length === 0 ? 0 : (currentPage - 1) * (itemsPerPage === -1 ? requests.length : itemsPerPage) + 1}</strong>â€“<strong className="font-bold text-slate-900">{Math.min(currentPage * (itemsPerPage === -1 ? requests.length : itemsPerPage), requests.length)}</strong> of <strong className="font-bold text-slate-900">{requests.length}</strong> artist requests
               </span>
               <div className="h-4 w-px bg-slate-300 hidden sm:block" />
               <div className="flex items-center gap-2">
@@ -889,7 +889,7 @@ function ArtistRequestsContent() {
                           onClick={() => handleUpdateStatus(selectedRequest.id, 'confirmed')}
                           className="px-6 h-11 rounded-xl bg-emerald-600 text-white font-bold text-xs uppercase tracking-widest hover:bg-emerald-700 transition-all"
                         >
-                          ✅ Approve Artist
+                          âœ… Approve Artist
                         </button>
                       )}
                       {selectedRequest.status === 'confirmed' && (
@@ -897,14 +897,14 @@ function ArtistRequestsContent() {
                           onClick={() => handleAddArtistToDatabase(selectedRequest)}
                           className="px-6 h-11 rounded-xl bg-sky-600 text-white font-bold text-xs uppercase tracking-widest hover:bg-sky-700 transition-all"
                         >
-                          ➕ Add Artist to Database
+                          âž• Add Artist to Database
                         </button>
                       )}
                       <button
                         onClick={() => handleUpdateStatus(selectedRequest.id, 'cancelled')}
                         className="px-6 h-11 rounded-xl bg-white border border-rose-200 text-rose-500 font-bold text-xs uppercase tracking-widest hover:bg-rose-50 transition-all"
                       >
-                        ❌ Reject
+                        âŒ Reject
                       </button>
                       <button
                         onClick={() => handleDelete(selectedRequest.id)}

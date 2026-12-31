@@ -75,7 +75,7 @@ export const navSections = [
 ];
 
 import { useState, useEffect } from 'react';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useRouter } from 'next/navigation';
 
 export function Sidebar({ onClose, userRole = 'admin' }: { onClose?: () => void; userRole?: string }) {
@@ -106,13 +106,13 @@ export function Sidebar({ onClose, userRole = 'admin' }: { onClose?: () => void;
 
   useEffect(() => {
     const getAuthUser = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session } } = await db.auth.getSession();
       const user = session?.user;
       if (!user) return;
       setUser(user);
 
       if (user?.email) {
-        const { data: profile } = await (supabase
+        const { data: profile } = await (db
           .from('profiles') as any)
           .select('full_name')
           .eq('email', user.email.toLowerCase())
@@ -133,7 +133,7 @@ export function Sidebar({ onClose, userRole = 'admin' }: { onClose?: () => void;
 
     const fetchPendingCount = async () => {
       try {
-        const { data, error } = await (supabase
+        const { data, error } = await (db
           .from('bookings') as any)
           .select('event_type, booking_source')
           .or('booking_source.eq.client,booking_source.is.null,booking_source.neq.manual')
@@ -167,7 +167,7 @@ export function Sidebar({ onClose, userRole = 'admin' }: { onClose?: () => void;
     
     fetchPendingCount();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event: any, session: any) => {
+    const { data: { subscription } } = db.auth.onAuthStateChange((event: any, session: any) => {
       if (session?.user) {
         setUser(session.user);
       } else {
@@ -201,7 +201,7 @@ export function Sidebar({ onClose, userRole = 'admin' }: { onClose?: () => void;
       localStorage.removeItem('admin_bypass_session');
       localStorage.removeItem('sb-ecwaqfsjajeidhslybdi-auth-token');
       localStorage.removeItem('sb-lgtmmvztmelrmlzjppzx-auth-token');
-      await supabase.auth.signOut().catch(() => {});
+      await db.auth.signOut().catch(() => {});
     } finally {
       window.location.href = '/login';
     }

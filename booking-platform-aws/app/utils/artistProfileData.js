@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { supabasePublic } from '@/app/utils/supabasePublic';
+import { dbPublic } from '@/app/utils/dbPublic';
 import { scanItems } from '@/lib/aws/dynamo';
 import { findArtistBySlugOrId } from '@/app/utils/artistLookup';
 import { sanitizePublicArtistRow } from '@/app/utils/publicArtistQuery';
@@ -36,7 +36,7 @@ export const getCachedArtistProfile = cache(async (rawId) => {
     });
     const raw =
       matched ||
-      (await findArtistBySlugOrId(supabasePublic, rawId)) ||
+      (await findArtistBySlugOrId(dbPublic, rawId)) ||
       (allArtists && allArtists.length > 0 ? allArtists[0] : null);
     return sanitizePublicArtistRow(raw);
   } catch (err) {
@@ -70,7 +70,7 @@ export async function fetchArtistStageVideos(artist) {
   let dbVids = [];
   if (searchTerm.length >= 2) {
     try {
-      const { data, error } = await supabasePublic
+      const { data, error } = await dbPublic
         .from('service_videos')
         .select('id, topic, category, video_url')
         .or(`user_name.ilike.%${searchTerm}%,artistName.ilike.%${searchTerm}%`)

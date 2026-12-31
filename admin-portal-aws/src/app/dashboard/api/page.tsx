@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from 'react';
 import { Server, Play, Copy, Activity, Database, ChevronRight, X, Loader2, XCircle, Download, Stethoscope } from 'lucide-react';
@@ -121,7 +121,7 @@ const APIS = [
     id: 'get-artists',
     name: 'Get All Artists',
     method: 'GET',
-    endpoint: `${process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://your-project.supabase.co'}/rest/v1/artists?select=id,name,category`,
+    endpoint: `${process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://your-project.db.co'}/rest/v1/artists?select=id,name,category`,
     description: 'Retrieves a list of all verified artists available for booking.',
     authRequired: true,
     status: 'active',
@@ -143,7 +143,7 @@ const APIS = [
     id: 'get-categories',
     name: 'Get Categories',
     method: 'GET',
-    endpoint: `${process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://your-project.supabase.co'}/rest/v1/service_categories?select=*`,
+    endpoint: `${process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://your-project.db.co'}/rest/v1/service_categories?select=*`,
     description: 'Fetches all service categories for the platform.',
     authRequired: true,
     status: 'active',

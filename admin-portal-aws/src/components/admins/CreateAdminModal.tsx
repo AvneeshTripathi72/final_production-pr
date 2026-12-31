@@ -37,8 +37,8 @@ import {
   Eye,
   EyeOff
 } from 'lucide-react';
-import { supabase } from '@database/connection/supabase-admin';
-import { createClient } from '@supabase/supabase-js';
+import { db } from '@database/connection/db-client';
+import { createClient } from '@db/db-js';
 
 const adminSchema = z.object({
   full_name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -194,7 +194,7 @@ export function CreateAdminModal({ open, onOpenChange, onSuccess }: CreateAdminM
                     <div className="relative">
                       <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                       <FormControl>
-                        <Input type={showPassword ? "text" : "password"} placeholder="••••••••" className="h-12 border-slate-200 bg-white pl-11 pr-10 rounded-xl focus-visible:ring-[#5B5AF7]/10 focus-visible:border-[#5B5AF7] transition-all font-medium text-sm" {...field} />
+                        <Input type={showPassword ? "text" : "password"} placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" className="h-12 border-slate-200 bg-white pl-11 pr-10 rounded-xl focus-visible:ring-[#5B5AF7]/10 focus-visible:border-[#5B5AF7] transition-all font-medium text-sm" {...field} />
                       </FormControl>
                       <button
                         type="button"

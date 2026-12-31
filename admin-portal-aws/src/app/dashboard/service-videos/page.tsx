@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 
 import { useState, useEffect, useRef } from 'react';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -51,14 +51,14 @@ export default function ServiceVideos() {
     if (!isSilent) setLoading(true);
     try {
       // Fetch dynamic categories
-      const { data: catData, error: catError } = await (supabase.from('service_categories') as any)
+      const { data: catData, error: catError } = await (db.from('service_categories') as any)
         .select('id, title, status, displayOrder, created_at')
         .order('displayOrder', { ascending: true })
         .limit(50);
       if (!catError && catData) setCategories(catData.filter((c: any) => c.status !== false));
 
       // Fetch Hero Settings
-      const { data: settingsData } = await (supabase.from('service_page_settings') as any)
+      const { data: settingsData } = await (db.from('service_page_settings') as any)
         .select('id, hero_bg_video')
         .limit(1)
         .single();
@@ -68,7 +68,7 @@ export default function ServiceVideos() {
       }
 
       // Fetch videos
-      const { data: vidData, error: vidError } = await (supabase.from('service_videos') as any)
+      const { data: vidData, error: vidError } = await (db.from('service_videos') as any)
         .select('id, category_id, video_url, user_name, created_at')
         .order('created_at', { ascending: false })
         .limit(100);
@@ -155,7 +155,7 @@ export default function ServiceVideos() {
           return;
         }
         // Auto-create the category
-        const { data: newCatData, error: newCatError } = await (supabase.from('service_categories') as any)
+        const { data: newCatData, error: newCatError } = await (db.from('service_categories') as any)
           .insert([{ 
             title: customCategoryTitle.trim(), 
             slug: customCategoryTitle.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'),
@@ -182,7 +182,7 @@ export default function ServiceVideos() {
         if (matchingCat) fallbackTopic = matchingCat.title;
       }
 
-      const { error } = await (supabase.from('service_videos') as any).insert([
+      const { error } = await (db.from('service_videos') as any).insert([
         { 
           category_id: finalCategoryId, 
           topic: fallbackTopic,
@@ -223,7 +223,7 @@ export default function ServiceVideos() {
         { title: 'Hire Live Solo Singers', slug: 'hire-live-solo-singers', status: true, displayOrder: 6 },
         { title: 'Background Performance Artists', slug: 'background-performance-artists', status: true, displayOrder: 7 }
       ];
-      const { error } = await (supabase.from('service_categories') as any).insert(categoriesToInsert);
+      const { error } = await (db.from('service_categories') as any).insert(categoriesToInsert);
       if (error) {
         throw new Error('Database error: Make sure you ran the SQL CREATE TABLE script first! (' + error.message + ')');
       }
@@ -239,7 +239,7 @@ export default function ServiceVideos() {
   const handleDelete = async (id: string) => {
     if (!await confirmAction('Admin Verification Required', 'Remove this video?', 'danger')) return;
     try {
-      const { error } = await (supabase.from('service_videos') as any).delete().eq('id', id);
+      const { error } = await (db.from('service_videos') as any).delete().eq('id', id);
       if (error) throw error;
       toast({ title: 'Removed', description: 'Video removed.' });
       fetchInitialData();
@@ -278,11 +278,11 @@ export default function ServiceVideos() {
       setHeroBgVideo(newUrl);
 
       // Automatically save
-      const { data: existing } = await (supabase.from('service_page_settings') as any).select('*').limit(1);
+      const { data: existing } = await (db.from('service_page_settings') as any).select('*').limit(1);
       if (existing && existing.length > 0) {
-        await (supabase.from('service_page_settings') as any).update({ hero_bg_video: newUrl }).eq('id', existing[0].id);
+        await (db.from('service_page_settings') as any).update({ hero_bg_video: newUrl }).eq('id', existing[0].id);
       } else {
-        await (supabase.from('service_page_settings') as any).insert([{ hero_bg_video: newUrl }]);
+        await (db.from('service_page_settings') as any).insert([{ hero_bg_video: newUrl }]);
       }
 
       toast({ title: 'Success', description: 'Background video uploaded successfully!' });
@@ -468,7 +468,7 @@ export default function ServiceVideos() {
             <div className="bg-[#0b0f19] rounded-[32px] border border-white/10 shadow-2xl relative overflow-hidden">
               <div className="p-7 border-b border-white/10 flex justify-between items-center">
                 <h2 className="text-lg font-black text-white uppercase tracking-wider">Add to Showcase</h2>
-                <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-white">✕</button>
+                <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-white">âœ•</button>
               </div>
 
               <div className="grid grid-cols-2 border-b border-white/10 bg-black/40">

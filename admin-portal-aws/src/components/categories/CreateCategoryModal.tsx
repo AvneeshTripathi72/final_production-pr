@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2, Image as ImageIcon } from "lucide-react";
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from "@/hooks/use-toast";
 
 interface CategoryModalProps {
@@ -52,13 +52,13 @@ export function CreateCategoryModal({ open, onOpenChange, onSuccess, initialData
 
     try {
       if (initialData?.id) {
-        const { error } = await (supabase.from('artist_categories') as any)
+        const { error } = await (db.from('artist_categories') as any)
           .update(formData)
           .eq('id', initialData.id);
         if (error) throw error;
         toast({ title: "Updated", description: "Category has been updated successfully." });
       } else {
-        const { error } = await (supabase.from('artist_categories') as any)
+        const { error } = await (db.from('artist_categories') as any)
           .insert([formData]);
         if (error) throw error;
         toast({ title: "Created", description: "New category has been added." });

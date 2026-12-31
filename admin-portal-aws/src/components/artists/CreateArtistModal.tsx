@@ -33,7 +33,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Loader2, User, Phone, Globe, MapPin, DollarSign, IndianRupee, Star, Layers, ImageIcon, PlayCircle, X, Plus, AlertCircle } from 'lucide-react';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import {
   executeAdminArtistWriteWithSlugRetry,
   generateUniqueArtistIdentityInDb,
@@ -228,7 +228,7 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
           let successCount = 0;
           let failCount = 0;
           
-          const { data: { session } }: { data: { session: any } } = await supabase.auth.getSession();
+          const { data: { session } }: { data: { session: any } } = await db.auth.getSession();
           
           for (const row of data) {
             try {
@@ -275,7 +275,7 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
                  continue;
               }
 
-              const importIdentity = await generateUniqueArtistIdentityInDb(supabase, {
+              const importIdentity = await generateUniqueArtistIdentityInDb(db, {
                 stageName: artistData.alias,
                 fullName: artistData.name,
               });
@@ -286,10 +286,10 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
               artistData.slug = importIdentity.slug;
 
               const { error } = await executeAdminArtistWriteWithSlugRetry(
-                supabase,
+                db,
                 { stageName: artistData.alias, fullName: artistData.name },
                 artistData,
-                async (payloadToInsert) => (supabase.from('artists') as any).insert([payloadToInsert])
+                async (payloadToInsert) => (db.from('artists') as any).insert([payloadToInsert])
               );
               if (error) {
                  console.error("Insert error for", artistData.name, "-> Code:", error.code, "Msg:", error.message, "Details:", error.details, "Hint:", error.hint);
@@ -438,7 +438,7 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
         cover_image_url: values.cover_image_url || null,
       };
       let artistId = initialData?.id;
-      const { data: duplicates } = await (supabase
+      const { data: duplicates } = await (db
         .from('artists') as any)
         .select('id, name, alias, phone_no')
         .eq('phone_no', values.phone_no)
@@ -447,7 +447,7 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
         const duplicate = duplicates[0];
         const fieldName = 'phone_no';
         const fieldValue = values.phone_no;
-        const { data: approvals } = await (supabase
+        const { data: approvals } = await (db
           .from('duplicate_approvals') as any)
           .select('*')
           .eq('field_name', fieldName)
@@ -466,14 +466,14 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
       }
 
       if (values.is_artist_of_month) {
-        const { data: currentAOMs } = await (supabase.from('artists') as any)
+        const { data: currentAOMs } = await (db.from('artists') as any)
           .select('id')
           .eq('is_artist_of_month', true);
         
         if (currentAOMs && currentAOMs.length > 0) {
           const idsToTurnOff = currentAOMs.map((a: any) => a.id).filter((id: string) => id !== initialData?.id);
           if (idsToTurnOff.length > 0) {
-            const { error: resetError } = await (supabase.from('artists') as any)
+            const { error: resetError } = await (db.from('artists') as any)
               .update({ is_artist_of_month: false })
               .in('id', idsToTurnOff);
             if (resetError) {
@@ -483,7 +483,7 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
         }
       }
       const adminIdentity = await generateUniqueArtistIdentityInDb(
-        supabase,
+        db,
         {
           stageName: values.alias,
           fullName: values.name,
@@ -501,29 +501,29 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
       artistId = initialData?.id;
       if (artistId) {
         const { error: updateError } = await executeAdminArtistWriteWithSlugRetry(
-          supabase,
+          db,
           { stageName: values.alias, fullName: values.name, excludeId: artistId },
           artistData,
           async (payloadToUpdate) =>
-            (supabase.from('artists') as any).update(payloadToUpdate).eq('id', artistId)
+            (db.from('artists') as any).update(payloadToUpdate).eq('id', artistId)
         );
         if (updateError) throw updateError;
-        await supabase.from('artist_images').delete().eq('artist_id', artistId);
+        await db.from('artist_images').delete().eq('artist_id', artistId);
       } else {
-        const { data: { session } }: { data: { session: any } } = await supabase.auth.getSession();
+        const { data: { session } }: { data: { session: any } } = await db.auth.getSession();
         if (session?.user?.id) {
-          const { data: profile } = await supabase.from('profiles').select('id').eq('id', session.user.id).single();
+          const { data: profile } = await db.from('profiles').select('id').eq('id', session.user.id).single();
           if (profile) {
             artistData.created_by = session.user.id;
           }
         }
 
         const { data: artist, error: artistError } = await executeAdminArtistWriteWithSlugRetry(
-          supabase,
+          db,
           { stageName: values.alias, fullName: values.name },
           artistData,
           async (payloadToInsert) =>
-            (supabase.from('artists').insert([payloadToInsert] as any).select().single() as any)
+            (db.from('artists').insert([payloadToInsert] as any).select().single() as any)
         );
         if (artistError) throw artistError;
         artistId = artist.id;
@@ -542,7 +542,7 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
           artist_id: artistId,
           image_url: url
         }));
-        const { error: imageError } = await (supabase
+        const { error: imageError } = await (db
           .from('artist_images')
           .insert(imageEntries as any) as any);
         if (imageError) throw imageError;
@@ -571,9 +571,9 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
     if (window.confirm("Are you sure you want to completely delete this artist profile? This action cannot be undone.")) {
       setLoading(true);
       try {
-        await supabase.from('artist_images').delete().eq('artist_id', initialData.id);
+        await db.from('artist_images').delete().eq('artist_id', initialData.id);
         
-        const { error } = await supabase.from('artists').delete().eq('id', initialData.id);
+        const { error } = await db.from('artists').delete().eq('id', initialData.id);
         
         if (error) throw error;
         
@@ -599,10 +599,10 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
   const handleSendApprovalRequest = async () => {
     setRequestingApproval(true);
     try {
-      const { data: { session } }: { data: { session: any } } = await supabase.auth.getSession();
+      const { data: { session } }: { data: { session: any } } = await db.auth.getSession();
       const userEmail = session?.user?.email || 'admin@magnevents.com';
       
-      const { data, error } = await (supabase
+      const { data, error } = await (db
         .from('duplicate_approvals') as any)
         .insert({
           field_name: duplicateConflict?.field,
@@ -1181,7 +1181,7 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-7 p-7 rounded-[28px] bg-white border border-slate-100 shadow-luxe-soft">
                     <div className="space-y-5">
                       <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                        <IndianRupee size={12} className="text-emerald-500" /> Price Range (₹)
+                        <IndianRupee size={12} className="text-emerald-500" /> Price Range (â‚¹)
                       </h4>
                       <div className="grid grid-cols-2 gap-4">
                         <FormField
@@ -1716,10 +1716,10 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
                                     Standard Profile
                                   </SelectItem>
                                   <SelectItem value="featured" className="rounded-lg text-[11px] font-black text-amber-600 py-2">
-                                    ⭐ Featured Artist
+                                    â­ Featured Artist
                                   </SelectItem>
                                   <SelectItem value="trending" className="rounded-lg text-[11px] font-black text-orange-600 py-2">
-                                    🔥 Trending Profile
+                                    ðŸ”¥ Trending Profile
                                   </SelectItem>
                                 </SelectContent>
                               </Select>

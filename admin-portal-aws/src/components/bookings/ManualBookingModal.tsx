@@ -30,7 +30,7 @@ import {
   SelectValue
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Calendar, User, MapPin, IndianRupee, Info, Globe, CheckCircle2, AlertCircle } from 'lucide-react';
 import { State, City } from 'country-state-city';
@@ -88,7 +88,7 @@ export function ManualBookingModal({ open, onOpenChange, onSuccess, initialArtis
 
   useEffect(() => {
     async function fetchArtists() {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from('artists')
         .select('id, name, alias, price_min, price_max, members_min, members_max, cover_image_url, artist_images(image_url), category, city')
         .order('name', { ascending: true });
@@ -134,7 +134,7 @@ export function ManualBookingModal({ open, onOpenChange, onSuccess, initialArtis
         payload.artist_id = null;
       }
 
-      const { error } = await (supabase
+      const { error } = await (db
         .from('bookings') as any)
         .insert([payload]);
 
@@ -452,8 +452,8 @@ export function ManualBookingModal({ open, onOpenChange, onSuccess, initialArtis
                               <AlertCircle size={12} />
                             )}
                             {inRange
-                              ? `Budget is perfect! (Artist Range: ₹${artist.price_min || 0} - ₹${artist.price_max || 0})`
-                              : `Budget is ${budget < (artist.price_min || 0) ? 'below' : 'above'} artist's range (₹${artist.price_min || 0} - ₹${artist.price_max || 0})`
+                              ? `Budget is perfect! (Artist Range: â‚¹${artist.price_min || 0} - â‚¹${artist.price_max || 0})`
+                              : `Budget is ${budget < (artist.price_min || 0) ? 'below' : 'above'} artist's range (â‚¹${artist.price_min || 0} - â‚¹${artist.price_max || 0})`
                             }
                           </div>
                         );

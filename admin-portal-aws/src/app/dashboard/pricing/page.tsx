@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Plus, Loader2, CreditCard, Pencil, Trash2, CheckCircle2 } from 'lucide-react';
 import { CreatePricingModal } from '@/components/pricing/CreatePricingModal';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 
 export default function PricingManagement() {
@@ -20,14 +20,14 @@ export default function PricingManagement() {
 
   useEffect(() => {
     const fetchUser = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session } } = await db.auth.getSession();
       const user = (session as any)?.user;
       if (user) {
         const superAdminEmail = process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL?.toLowerCase();
         if (user.email?.toLowerCase() === superAdminEmail) {
           setUserRole('super_admin');
         } else {
-          const { data } = await supabase.from('profiles').select('role').eq('id', user.id).single();
+          const { data } = await db.from('profiles').select('role').eq('id', user.id).single();
           setUserRole((data as any)?.role || 'admin');
         }
       }
@@ -38,7 +38,7 @@ export default function PricingManagement() {
   const fetchPlans = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await (supabase.from('pricing_plans') as any)
+      const { data, error } = await (db.from('pricing_plans') as any)
         .select('id, name, copy, price, original_price, points, featured, is_live, created_at')
         .order('created_at', { ascending: true })
         .limit(50);
@@ -59,7 +59,7 @@ export default function PricingManagement() {
   const handleDelete = async (id: string, name: string) => {
     if (!await confirmAction('Admin Verification Required', `Are you sure you want to delete the "${name}" plan?`, 'danger')) return;
     try {
-      const { error } = await (supabase.from('pricing_plans') as any).delete().eq('id', id);
+      const { error } = await (db.from('pricing_plans') as any).delete().eq('id', id);
       if (error) throw error;
       toast({ title: 'Deleted', description: `${name} package has been removed.` });
       fetchPlans();
@@ -70,7 +70,7 @@ export default function PricingManagement() {
 
   const handleApprove = async (id: string) => {
     try {
-      const { error } = await (supabase.from('pricing_plans') as any).update({ is_live: true, pending_approval: false }).eq('id', id);
+      const { error } = await (db.from('pricing_plans') as any).update({ is_live: true, pending_approval: false }).eq('id', id);
       if (error) throw error;
       toast({ title: 'Approved', description: 'Plan is now live.' });
       fetchPlans();
@@ -147,9 +147,9 @@ export default function PricingManagement() {
                     <TableCell>
                       <div className="flex flex-col">
                         {plan.original_price && (
-                          <span className="text-[12px] font-medium text-slate-400 line-through">₹{plan.original_price}</span>
+                          <span className="text-[12px] font-medium text-slate-400 line-through">â‚¹{plan.original_price}</span>
                         )}
-                        <span className="text-[14px] font-black text-slate-900">₹{plan.price}</span>
+                        <span className="text-[14px] font-black text-slate-900">â‚¹{plan.price}</span>
                       </div>
                     </TableCell>
                     <TableCell>

@@ -3,7 +3,7 @@ import { useConfirm } from '@/components/ui/ConfirmProvider';
 
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { supabase } from '@database/connection/supabase-admin';
+import { db } from '@database/connection/db-client';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -34,7 +34,7 @@ const getStatusBadge = (status: string) => {
 };
 
 const getLeadSourceBadge = (r: any) => {
-  if (!r) return { label: '🌐 Main Site', bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200' };
+  if (!r) return { label: 'ðŸŒ Main Site', bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200' };
 
   const srcForm = (r.source_form || '').toLowerCase();
   const bSrc = (r.booking_source || '').toLowerCase();
@@ -48,7 +48,7 @@ const getLeadSourceBadge = (r: any) => {
 
   if (isGoogleAd) {
     return {
-      label: '🎯 Google Ads',
+      label: 'ðŸŽ¯ Google Ads',
       bg: 'bg-amber-50',
       text: 'text-amber-800',
       border: 'border-amber-200'
@@ -57,7 +57,7 @@ const getLeadSourceBadge = (r: any) => {
   const isOrganic = utmMedium === 'organic' || srcForm.includes('[organic search]') || (r.referrer && r.referrer.includes('google.'));
   if (isOrganic) {
     return {
-      label: '🌐 Organic Search',
+      label: 'ðŸŒ Organic Search',
       bg: 'bg-emerald-50',
       text: 'text-emerald-700',
       border: 'border-emerald-200'
@@ -80,14 +80,14 @@ const getLeadSourceBadge = (r: any) => {
   );
   if (isQuickAd) {
     return {
-      label: '⚡ Quick Ad',
+      label: 'âš¡ Quick Ad',
       bg: 'bg-sky-50',
       text: 'text-sky-700',
       border: 'border-sky-200'
     };
   }
   return {
-    label: '🌐 Main Site',
+    label: 'ðŸŒ Main Site',
     bg: 'bg-emerald-50',
     text: 'text-emerald-700',
     border: 'border-emerald-200'
@@ -171,7 +171,7 @@ function ClientRequestsContent() {
       if (!replyId) return;
       let req = requests.find(r => r.id === replyId);
       if (!req && !loading) {
-        const { data } = await (supabase.from('bookings') as any)
+        const { data } = await (db.from('bookings') as any)
           .select('*, artists(id, name, alias, category, city, price_min, price_max, is_trending, is_artist_of_month, artist_images!fk_artist_id(image_url))')
           .eq('id', replyId)
           .single();
@@ -234,7 +234,7 @@ function ClientRequestsContent() {
 
   const handleUpdateStatus = async (id: string, newStatus: string) => {
     try {
-      const { error } = await (supabase
+      const { error } = await (db
         .from('bookings') as any)
         .update({ status: newStatus })
         .eq('id', id);
@@ -243,7 +243,7 @@ function ClientRequestsContent() {
 
       if (newStatus === 'confirmed' || newStatus === 'completed') {
 
-        toast({ title: '✅ Confirmed!', description: 'Request acknowledged and moved to Bookings.' });
+        toast({ title: 'âœ… Confirmed!', description: 'Request acknowledged and moved to Bookings.' });
         setDetailOpen(false);
         setSelectedRequest(null);
       } else {
@@ -305,7 +305,7 @@ function ClientRequestsContent() {
   const handleDeleteSingle = async () => {
     if (!selectedRequest) return;
     try {
-      const { error } = await (supabase.from('bookings') as any).delete().eq('id', selectedRequest.id);
+      const { error } = await (db.from('bookings') as any).delete().eq('id', selectedRequest.id);
       if (error) throw error;
       toast({ title: 'Deleted', description: 'Request has been removed.' });
       setDeleteModalOpen(false);
@@ -319,7 +319,7 @@ function ClientRequestsContent() {
 
   const handleDeleteAll = async () => {
     try {
-      const { error } = await (supabase.from('bookings') as any).delete().eq('booking_source', 'client');
+      const { error } = await (db.from('bookings') as any).delete().eq('booking_source', 'client');
       if (error) throw error;
       toast({ title: 'All Deleted', description: 'All client requests have been removed.' });
       setDeleteModalOpen(false);
@@ -342,7 +342,7 @@ function ClientRequestsContent() {
       const end = new Date(exportEndDate);
       end.setHours(23, 59, 59, 999);
       
-      let query = (supabase.from('bookings') as any)
+      let query = (db.from('bookings') as any)
         .select('*, artists(name)')
         .or('booking_source.eq.client,booking_source.is.null,booking_source.neq.manual')
         .not('event_type', 'eq', 'Artist Registration')
@@ -388,7 +388,7 @@ function ClientRequestsContent() {
       const tomorrow = new Date(today);
       tomorrow.setDate(tomorrow.getDate() + 1);
       
-      let query = (supabase.from('bookings') as any)
+      let query = (db.from('bookings') as any)
         .select('*, artists(name)')
         .or('booking_source.eq.client,booking_source.is.null,booking_source.neq.manual')
         .not('event_type', 'eq', 'Artist Registration')
@@ -430,7 +430,7 @@ function ClientRequestsContent() {
 
   const handleExportAllData = async () => {
     try {
-      let query = (supabase.from('bookings') as any)
+      let query = (db.from('bookings') as any)
         .select('*, artists(name)')
         .or('booking_source.eq.client,booking_source.is.null,booking_source.neq.manual')
         .not('event_type', 'eq', 'Artist Registration')
@@ -474,7 +474,7 @@ function ClientRequestsContent() {
       const end = new Date(dateStr);
       end.setHours(23, 59, 59, 999);
       
-      let query = (supabase.from('bookings') as any)
+      let query = (db.from('bookings') as any)
         .select('*, artists(name)')
         .or('booking_source.eq.client,booking_source.is.null,booking_source.neq.manual')
         .not('event_type', 'eq', 'Artist Registration')
@@ -666,7 +666,7 @@ function ClientRequestsContent() {
                         <p className="text-xs text-slate-500 truncate">
                           {request.client_email && request.client_email !== 'N/A' 
                             ? request.client_email 
-                            : (request.client_phone && request.client_phone !== 'N/A' ? `📞 ${request.client_phone}` : 'No email')}
+                            : (request.client_phone && request.client_phone !== 'N/A' ? `ðŸ“ž ${request.client_phone}` : 'No email')}
                         </p>
                       </div>
                     </div>
@@ -689,7 +689,7 @@ function ClientRequestsContent() {
                               if (!displayLoc) return null;
                               return (
                                 <span className="text-slate-500 font-semibold truncate max-w-[180px] normal-case">
-                                  • 📍 {displayLoc}
+                                  â€¢ ðŸ“ {displayLoc}
                                 </span>
                               );
                             })()}
@@ -707,13 +707,13 @@ function ClientRequestsContent() {
                           })()}
                           {((request.latitude && request.longitude) || (request.detected_location && request.detected_location !== 'N/A')) && (
                             <span className="hidden xl:inline-flex px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-slate-50 text-slate-600 border border-slate-200 items-center gap-1">
-                              📍 Geo
+                              ðŸ“ Geo
                             </span>
                           )}
                         </div>
 
                        <div className="hidden sm:block min-w-[100px] text-right">
-                         <p className="text-xs font-bold text-slate-900 tracking-tight">₹{request.budget ? Number(request.budget).toLocaleString('en-IN') : '0'}</p>
+                         <p className="text-xs font-bold text-slate-900 tracking-tight">â‚¹{request.budget ? Number(request.budget).toLocaleString('en-IN') : '0'}</p>
                          <p className="text-[10px] font-bold text-slate-400 uppercase">Budget</p>
                        </div>
                     </div>
@@ -727,7 +727,7 @@ function ClientRequestsContent() {
           <div className="flex flex-col sm:flex-row items-center justify-between px-6 py-4 border-t border-slate-200/80 bg-slate-50/90 gap-4 rounded-b-xl">
             <div className="flex items-center gap-3 text-xs font-medium text-slate-600 flex-wrap">
               <span>
-                Showing <strong className="font-bold text-slate-900">{requests.length === 0 ? 0 : (currentPage - 1) * (itemsPerPage === -1 ? requests.length : itemsPerPage) + 1}</strong>–<strong className="font-bold text-slate-900">{Math.min(currentPage * (itemsPerPage === -1 ? requests.length : itemsPerPage), requests.length)}</strong> of <strong className="font-bold text-slate-900">{requests.length}</strong> inquiries
+                Showing <strong className="font-bold text-slate-900">{requests.length === 0 ? 0 : (currentPage - 1) * (itemsPerPage === -1 ? requests.length : itemsPerPage) + 1}</strong>â€“<strong className="font-bold text-slate-900">{Math.min(currentPage * (itemsPerPage === -1 ? requests.length : itemsPerPage), requests.length)}</strong> of <strong className="font-bold text-slate-900">{requests.length}</strong> inquiries
               </span>
               <div className="h-4 w-px bg-slate-300 hidden sm:block" />
               <div className="flex items-center gap-2">
@@ -824,7 +824,7 @@ function ClientRequestsContent() {
                        <p className="text-xs text-slate-500 flex items-center gap-2 mb-1"><Mail size={12} /> {selectedRequest.client_email}</p>
                        <p className="text-xs text-slate-500 flex items-center gap-2 mb-1"><Phone size={12} /> {selectedRequest.client_phone || 'N/A'}</p>
                        {selectedRequest.ip_address && (
-                         <p className="text-[10px] font-semibold text-slate-400 mt-1">🌐 IP: {selectedRequest.ip_address}</p>
+                         <p className="text-[10px] font-semibold text-slate-400 mt-1">ðŸŒ IP: {selectedRequest.ip_address}</p>
                        )}
                     </div>
                     <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
@@ -847,7 +847,7 @@ function ClientRequestsContent() {
                        </div>
                        <div>
                           <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Budget</p>
-                          <p className="text-sm font-extrabold text-emerald-600">₹{selectedRequest.budget ? Number(selectedRequest.budget).toLocaleString('en-IN') : 'N/A'}</p>
+                          <p className="text-sm font-extrabold text-emerald-600">â‚¹{selectedRequest.budget ? Number(selectedRequest.budget).toLocaleString('en-IN') : 'N/A'}</p>
                        </div>
                        <div>
                           <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Lead Channel</p>
@@ -874,7 +874,7 @@ function ClientRequestsContent() {
                           <div className="col-span-2 pt-3 border-t border-slate-200/60 mt-2 bg-emerald-50/40 p-3 rounded-xl border border-emerald-100">
                              <p className="text-[10px] font-black text-emerald-700 uppercase tracking-wider mb-1 flex items-center gap-1"><MapPin size={12} className="text-emerald-600" /> Captured Geolocation</p>
                              {selectedRequest.detected_location && (
-                               <p className="text-xs font-semibold text-slate-800 mb-1">📍 {selectedRequest.detected_location}</p>
+                               <p className="text-xs font-semibold text-slate-800 mb-1">ðŸ“ {selectedRequest.detected_location}</p>
                              )}
                              {selectedRequest.latitude && selectedRequest.longitude && (
                                <a 
@@ -883,7 +883,7 @@ function ClientRequestsContent() {
                                  rel="noopener noreferrer"
                                  className="text-xs font-bold text-sky-600 hover:text-sky-700 hover:underline inline-flex items-center gap-1 bg-white px-3 py-1 rounded-lg border border-sky-200 shadow-sm mt-1"
                                >
-                                 🗺️ View on Google Maps ({selectedRequest.latitude}, {selectedRequest.longitude})
+                                 ðŸ—ºï¸ View on Google Maps ({selectedRequest.latitude}, {selectedRequest.longitude})
                                </a>
                              )}
                           </div>
@@ -928,7 +928,7 @@ function ClientRequestsContent() {
                         onClick={() => handleUpdateStatus(selectedRequest.id, 'confirmed')}
                         className="px-6 h-11 rounded-xl bg-sky-600 text-white font-bold text-xs uppercase tracking-widest hover:bg-sky-700 transition-all"
                       >
-                        ✅ Confirm &amp; Move to Bookings
+                        âœ… Confirm &amp; Move to Bookings
                       </button>
                       <button
                         onClick={() => handleUpdateStatus(selectedRequest.id, 'cancelled')}
